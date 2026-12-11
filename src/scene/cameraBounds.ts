@@ -136,8 +136,8 @@ export function clampCameraPosition(pos: Vec3Tuple, bounds: RoomBounds = ROOM_IN
 
 /**
  * Returns true only when the camera lies cleanly in front of the tilted
- * display glass plane (~49 degree half-cone), preventing the interactive HTML
- * overlay from ever appearing at steep oblique, side, or rear angles.
+ * display glass plane (~30 degree half-cone), preventing the interactive HTML
+ * overlay from ever overlapping foreground desk props or bezel edges at oblique angles.
  */
 export function isFrontMonitorFacing(cameraPos: Vec3Tuple, monitorPos: Vec3Tuple = MONITOR_CENTER): boolean {
   const dx = cameraPos.x - monitorPos.x;
@@ -150,5 +150,5 @@ export function isFrontMonitorFacing(cameraPos: Vec3Tuple, monitorPos: Vec3Tuple
   const ny = 0.045;
   const nz = 0.999;
   const cosAngle = (dy * ny + dz * nz) / dist;
-  return cosAngle > 0.65;
+  return cosAngle > 0.86;
 }

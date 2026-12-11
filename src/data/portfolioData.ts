@@ -75,6 +75,7 @@ export interface PortfolioData {
     wallpaperUrl: string;
     botanicalArtUrl: string;
     abstractArchArtUrl: string;
+    windowGardenUrl: string;
   };
 }
 
@@ -306,7 +307,8 @@ export const PORTFOLIO_DATA: PortfolioData = {
   },
   assets: {
     wallpaperUrl: '/src/assets/images/blush_wallpaper_1796897101637.jpg',
-    botanicalArtUrl: '/src/assets/images/frame_botanical_art_1796897103090.jpg',
-    abstractArchArtUrl: '/src/assets/images/frame_abstract_arch_1796897103074.jpg'
+    botanicalArtUrl: '/src/assets/images/art_botanical_triptych_1796996152187.jpg',
+    abstractArchArtUrl: '/src/assets/images/art_abstract_arch_1796996150888.jpg',
+    windowGardenUrl: '/src/assets/images/window_garden_scenery_1796996154694.jpg'
   }
 };

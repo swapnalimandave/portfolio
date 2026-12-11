@@ -39,7 +39,7 @@ export function createWoodFloorTextures(anisotropy: number) {
   const [colorCanvas, cCtx] = createCanvas(512, 512);
   const [bumpCanvas, bCtx] = createCanvas(512, 512);
 
-  cCtx.fillStyle = '#EFE3D8';
+  cCtx.fillStyle = '#E6D6C7';
   cCtx.fillRect(0, 0, 512, 512);
   bCtx.fillStyle = '#808080';
   bCtx.fillRect(0, 0, 512, 512);
@@ -48,13 +48,13 @@ export function createWoodFloorTextures(anisotropy: number) {
   const plankH = 512 / planks;
   for (let i = 0; i < planks; i++) {
     const y = i * plankH;
-    const toneShift = ((i * 19) % 14) - 7;
-    cCtx.fillStyle = `rgb(${236 + toneShift}, ${222 + toneShift}, ${210 + toneShift})`;
+    const toneShift = ((i * 19) % 16) - 8;
+    cCtx.fillStyle = `rgb(${229 + toneShift}, ${212 + toneShift}, ${196 + toneShift})`;
     cCtx.fillRect(0, y + 1, 512, plankH - 2);
 
     for (let g = 0; g < 18; g++) {
       const gy = y + 4 + ((g * 17) % (plankH - 8));
-      cCtx.strokeStyle = 'rgba(176, 146, 128, 0.14)';
+      cCtx.strokeStyle = 'rgba(165, 133, 114, 0.19)';
       cCtx.lineWidth = 1;
       cCtx.beginPath();
       cCtx.moveTo(0, gy);
@@ -68,7 +68,7 @@ export function createWoodFloorTextures(anisotropy: number) {
       bCtx.stroke();
     }
 
-    cCtx.fillStyle = 'rgba(160, 134, 118, 0.26)';
+    cCtx.fillStyle = 'rgba(148, 118, 102, 0.30)';
     cCtx.fillRect(0, y, 512, 2);
     bCtx.fillStyle = '#383838';
     bCtx.fillRect(0, y, 512, 2);
@@ -98,8 +98,8 @@ export function createBlushDeskTextures(anisotropy: number) {
   const [bumpCanvas, bCtx] = createCanvas(512, 512);
   const [roughCanvas, rCtx] = createCanvas(512, 512);
 
-  // Warm painted blush wood base (subtle satin lacquer over fine wood pores)
-  cCtx.fillStyle = '#ECC1CF';
+  // Richer dusty blush pink (#E8BFC8) painted satin wood finish
+  cCtx.fillStyle = '#E8BFC8';
   cCtx.fillRect(0, 0, 512, 512);
   bCtx.fillStyle = '#808080';
   bCtx.fillRect(0, 0, 512, 512);
@@ -108,11 +108,11 @@ export function createBlushDeskTextures(anisotropy: number) {
 
   for (let y = 0; y < 512; y += 2) {
     const wave = Math.sin(y * 0.08) * 3;
-    const tone = ((y * 13) % 7) - 3;
-    cCtx.fillStyle = `rgb(${236 + tone}, ${193 + tone}, ${207 + tone})`;
+    const tone = ((y * 13) % 9) - 4;
+    cCtx.fillStyle = `rgb(${232 + tone}, ${191 + tone}, ${200 + tone})`;
     cCtx.fillRect(0, y, 512, 1);
 
-    const bVal = 126 + ((y * 7) % 8);
+    const bVal = 125 + ((y * 7) % 10);
     bCtx.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
     bCtx.fillRect(0, y, 512, 1);
 
@@ -121,12 +121,12 @@ export function createBlushDeskTextures(anisotropy: number) {
     rCtx.fillRect(0, y, 512, 2);
   }
 
-  // Faint painted wood pore streaks
+  // Subtle dusty rose painted wood pore variation
   for (let i = 0; i < 65; i++) {
     const sy = (i * 29) % 512;
     const sx = (i * 97) % 420;
     const len = 45 + ((i * 23) % 90);
-    cCtx.strokeStyle = 'rgba(214, 162, 180, 0.16)';
+    cCtx.strokeStyle = 'rgba(201, 143, 159, 0.18)';
     cCtx.lineWidth = 1;
     cCtx.beginPath();
     cCtx.moveTo(sx, sy);
@@ -155,46 +155,51 @@ export function createBoucleTextures(anisotropy: number) {
   const [bumpCanvas, bCtx] = createCanvas(256, 256);
   const [roughCanvas, rCtx] = createCanvas(256, 256);
 
-  cCtx.fillStyle = '#F5CED9';
+  cCtx.fillStyle = '#F3C5D4';
   cCtx.fillRect(0, 0, 256, 256);
-  bCtx.fillStyle = '#808080';
+  bCtx.fillStyle = '#7E7E7E';
   bCtx.fillRect(0, 0, 256, 256);
   rCtx.fillStyle = '#D8D8D8';
   rCtx.fillRect(0, 0, 256, 256);
 
-  // Subtle woven warp & weft threads
+  // Tactile woven basketweave warp & weft threads
   for (let i = 0; i < 256; i += 2) {
-    const warpTone = ((i * 17) % 10) - 5;
-    cCtx.fillStyle = `rgba(${246 + warpTone}, ${208 + warpTone}, ${219 + warpTone}, 0.55)`;
+    const warpTone = ((i * 17) % 14) - 7;
+    cCtx.fillStyle = `rgba(${244 + warpTone}, ${196 + warpTone}, ${212 + warpTone}, 0.65)`;
     cCtx.fillRect(i, 0, 1, 256);
 
-    const weftTone = ((i * 23) % 10) - 5;
-    cCtx.fillStyle = `rgba(${241 + weftTone}, ${198 + weftTone}, ${211 + weftTone}, 0.45)`;
+    const weftTone = ((i * 23) % 14) - 7;
+    cCtx.fillStyle = `rgba(${236 + weftTone}, ${182 + weftTone}, ${201 + weftTone}, 0.56)`;
     cCtx.fillRect(0, i, 256, 1);
 
-    const bWarp = 120 + ((i * 19) % 24);
+    const bWarp = 108 + ((i * 19) % 40);
     bCtx.fillStyle = `rgb(${bWarp},${bWarp},${bWarp})`;
     bCtx.fillRect(i, 0, 1, 256);
 
-    const bWeft = 122 + ((i * 13) % 22);
-    bCtx.fillStyle = `rgba(${bWeft},${bWeft},${bWeft}, 0.5)`;
+    const bWeft = 112 + ((i * 13) % 36);
+    bCtx.fillStyle = `rgba(${bWeft},${bWeft},${bWeft}, 0.55)`;
     bCtx.fillRect(0, i, 256, 1);
   }
 
-  // Fine textile slub knots (tiny 1-2px organic variation)
+  // Fine woven slub highlights & cross-over tufts for soft upholstery depth
   for (let y = 0; y < 256; y += 3) {
     for (let x = 0; x < 256; x += 3) {
       const hash = (x * 37 + y * 73) % 29;
-      if (hash < 8) {
+      if (hash < 10) {
         const lum = hash - 4;
-        cCtx.fillStyle = `rgba(${250 + lum}, ${216 + lum}, ${225 + lum}, 0.55)`;
+        cCtx.fillStyle = `rgba(${251 + lum}, ${216 + lum}, ${227 + lum}, 0.64)`;
         cCtx.fillRect(x, y, 2, 1);
-        const bv = 148 + hash * 4;
+        const bv = 154 + hash * 6;
         bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
         bCtx.fillRect(x, y, 2, 1);
-        const rv = 205 + hash * 4;
+        const rv = 200 + hash * 4;
         rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
         rCtx.fillRect(x, y, 2, 2);
+      } else if (hash > 24) {
+        cCtx.fillStyle = 'rgba(222, 165, 186, 0.34)';
+        cCtx.fillRect(x, y, 1, 2);
+        bCtx.fillStyle = 'rgb(96,96,96)';
+        bCtx.fillRect(x, y, 1, 2);
       }
     }
   }
@@ -202,18 +207,18 @@ export function createBoucleTextures(anisotropy: number) {
   return {
     map: finalizeTexture(colorCanvas, {
       colorSpace: THREE.SRGBColorSpace,
-      repeatX: 6,
-      repeatY: 6,
+      repeatX: 7,
+      repeatY: 7,
       anisotropy
     }),
     bumpMap: finalizeTexture(bumpCanvas, {
-      repeatX: 6,
-      repeatY: 6,
+      repeatX: 7,
+      repeatY: 7,
       anisotropy
     }),
     roughnessMap: finalizeTexture(roughCanvas, {
-      repeatX: 6,
-      repeatY: 6,
+      repeatX: 7,
+      repeatY: 7,
       anisotropy
     })
   };
@@ -223,20 +228,33 @@ export function createCurtainTextures(anisotropy: number) {
   const [colorCanvas, cCtx] = createCanvas(256, 256);
   const [bumpCanvas, bCtx] = createCanvas(256, 256);
 
-  cCtx.fillStyle = '#FCF6F2';
+  // Soft warm cream sheer linen (#F7EFE5) with realistic slub & fine warp/weft weave
+  cCtx.fillStyle = '#F7EFE5';
   cCtx.fillRect(0, 0, 256, 256);
   bCtx.fillStyle = '#808080';
   bCtx.fillRect(0, 0, 256, 256);
 
   for (let i = 0; i < 256; i += 2) {
-    const shade = ((i * 11) % 6) - 3;
-    cCtx.fillStyle = `rgba(${248 + shade}, ${241 + shade}, ${237 + shade}, 0.48)`;
+    const shade = ((i * 11) % 10) - 5;
+    cCtx.fillStyle = `rgba(${241 + shade}, ${231 + shade}, ${220 + shade}, 0.58)`;
     cCtx.fillRect(i, 0, 1, 256);
+    cCtx.fillStyle = `rgba(${249 + shade}, ${241 + shade}, ${231 + shade}, 0.46)`;
     cCtx.fillRect(0, i, 256, 1);
 
-    const bv = 122 + ((i * 7) % 14);
+    const bv = 114 + ((i * 7) % 28);
     bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
     bCtx.fillRect(i, 0, 1, 256);
+    bCtx.fillStyle = `rgba(${116 + ((i * 5) % 22)}, ${116 + ((i * 5) % 22)}, ${116 + ((i * 5) % 22)}, 0.52)`;
+    bCtx.fillRect(0, i, 256, 1);
+  }
+
+  // Subtle organic slub fibers across linen weave
+  for (let s = 0; s < 140; s++) {
+    const sx = (s * 43) % 240;
+    const sy = (s * 89) % 256;
+    const len = 10 + (s % 18);
+    cCtx.fillStyle = s % 2 === 0 ? 'rgba(255, 251, 245, 0.42)' : 'rgba(222, 206, 190, 0.28)';
+    cCtx.fillRect(sx, sy, len, 1);
   }
 
   return {
@@ -256,18 +274,18 @@ export function createCurtainTextures(anisotropy: number) {
 
 export function createRugTexture(anisotropy: number) {
   const [canvas, ctx] = createCanvas(512, 384);
-  ctx.fillStyle = '#F6EFEA';
+  ctx.fillStyle = '#F5EDE4';
   ctx.fillRect(0, 0, 512, 384);
 
   for (let y = 0; y < 384; y += 3) {
-    ctx.fillStyle = y % 6 === 0 ? 'rgba(218, 195, 198, 0.22)' : 'rgba(255, 255, 255, 0.24)';
+    ctx.fillStyle = y % 6 === 0 ? 'rgba(185, 149, 128, 0.20)' : 'rgba(255, 250, 244, 0.28)';
     ctx.fillRect(0, y, 512, 1.5);
   }
 
-  ctx.strokeStyle = '#DFBAC5';
+  ctx.strokeStyle = '#C98F9F';
   ctx.lineWidth = 6;
   ctx.strokeRect(24, 24, 464, 336);
-  ctx.strokeStyle = '#EAD2D9';
+  ctx.strokeStyle = '#B99580';
   ctx.lineWidth = 2;
   ctx.strokeRect(36, 36, 440, 312);
 
@@ -283,20 +301,20 @@ export function createClockFaceTexture(anisotropy: number) {
   const cx = 256;
   const cy = 256;
 
-  ctx.fillStyle = '#FFF9F6';
+  ctx.fillStyle = '#F5EDE4';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle radial dial bevel shading
+  // Warm ivory radial dial bevel shading
   const dialGrad = ctx.createRadialGradient(cx, cy, 40, cx, cy, 248);
-  dialGrad.addColorStop(0, '#FFFCFA');
-  dialGrad.addColorStop(0.86, '#FBF1EE');
-  dialGrad.addColorStop(1, '#EAD4DA');
+  dialGrad.addColorStop(0, '#FAF4EC');
+  dialGrad.addColorStop(0.86, '#F2E7DC');
+  dialGrad.addColorStop(1, '#DFCFC4');
   ctx.fillStyle = dialGrad;
   ctx.beginPath();
   ctx.arc(cx, cy, 248, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.strokeStyle = '#E2BECA';
+  ctx.strokeStyle = '#C98F9F';
   ctx.lineWidth = 5;
   ctx.beginPath();
   ctx.arc(cx, cy, 226, 0, Math.PI * 2);
@@ -307,7 +325,7 @@ export function createClockFaceTexture(anisotropy: number) {
     const isHour = i % 5 === 0;
     const rOuter = 212;
     const rInner = isHour ? 190 : 203;
-    ctx.strokeStyle = isHour ? '#6E4654' : '#C59FA9';
+    ctx.strokeStyle = isHour ? '#654B50' : '#B99580';
     ctx.lineWidth = isHour ? 5 : 2;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(angle) * rInner, cy + Math.sin(angle) * rInner);
@@ -315,7 +333,7 @@ export function createClockFaceTexture(anisotropy: number) {
     ctx.stroke();
   }
 
-  ctx.fillStyle = '#4E2F3A';
+  ctx.fillStyle = '#654B50';
   ctx.font = '600 34px "Cormorant Garamond", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -324,7 +342,7 @@ export function createClockFaceTexture(anisotropy: number) {
   ctx.fillText('6', cx, 420);
   ctx.fillText('9', 92, cy);
 
-  ctx.fillStyle = '#B07488';
+  ctx.fillStyle = '#C98F9F';
   ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
   ctx.fillText('BLUSH', cx, 168);
 
@@ -336,35 +354,130 @@ export function createClockFaceTexture(anisotropy: number) {
 }
 
 export function createEditorialFrameTexture(anisotropy: number) {
-  const [canvas, ctx] = createCanvas(384, 512);
-  ctx.fillStyle = '#FAF3EE';
-  ctx.fillRect(0, 0, 384, 512);
+  const [canvas, ctx] = createCanvas(768, 1024);
 
-  ctx.fillStyle = '#F2D2DC';
+  // Warm handmade cotton paper base
+  const paperGrad = ctx.createLinearGradient(0, 0, 768, 1024);
+  paperGrad.addColorStop(0, '#F6EFE4');
+  paperGrad.addColorStop(0.55, '#F2E7D8');
+  paperGrad.addColorStop(1, '#ECDEC9');
+  ctx.fillStyle = paperGrad;
+  ctx.fillRect(0, 0, 768, 1024);
+
+  // Subtle tactile archival paper grain
+  for (let i = 0; i < 1600; i++) {
+    const px = (i * 197) % 768;
+    const py = (i * 313) % 1024;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(185, 155, 128, 0.08)' : 'rgba(255, 252, 246, 0.14)';
+    ctx.fillRect(px, py, (i % 3) + 1, 1);
+  }
+
+  const paintWatercolorBlob = (
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
+    rot: number,
+    rgb: string,
+    alpha: number
+  ) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    for (let layer = 0; layer < 4; layer++) {
+      const s = 1 - layer * 0.06;
+      ctx.fillStyle = `rgba(${rgb}, ${alpha * (0.52 + layer * 0.14)})`;
+      ctx.beginPath();
+      ctx.ellipse((layer - 1.5) * 3, (1 - layer) * 2, rx * s, ry * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = `rgba(${rgb}, ${alpha * 0.42})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  // Coordinated organic watercolor washes (terracotta, blush pink, dusty rose, muted sage, warm beige)
+  paintWatercolorBlob(260, 275, 138, 168, -0.24, '196, 121, 90', 0.46); // Terracotta
+  paintWatercolorBlob(495, 445, 162, 185, 0.18, '232, 191, 200', 0.56); // Blush pink
+  paintWatercolorBlob(275, 675, 148, 140, -0.15, '201, 143, 159', 0.44); // Dusty rose
+  paintWatercolorBlob(480, 725, 125, 152, 0.22, '167, 179, 154', 0.50); // Muted sage
+
+  // Soft warm beige half-moon accent in upper right
+  ctx.save();
+  ctx.fillStyle = 'rgba(215, 189, 158, 0.52)';
   ctx.beginPath();
-  ctx.arc(192, 220, 108, Math.PI, 0);
-  ctx.lineTo(300, 370);
-  ctx.lineTo(84, 370);
+  ctx.arc(525, 250, 92, -Math.PI * 0.5, Math.PI * 0.5);
   ctx.closePath();
   ctx.fill();
+  ctx.restore();
 
-  ctx.strokeStyle = '#C98A9C';
-  ctx.lineWidth = 2;
+  // Delicate botanical ink line-art stems & leaves overlapping washes
+  const drawLeaf = (x: number, y: number, len: number, wid: number, angle: number) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(wid, -len * 0.48, 0, -len);
+    ctx.quadraticCurveTo(-wid, -len * 0.48, 0, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -len * 0.78);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  ctx.strokeStyle = '#4B393A';
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Main curved lower-left to upper-right olive sprig
   ctx.beginPath();
-  ctx.arc(192, 220, 88, Math.PI, 0);
-  ctx.lineTo(280, 355);
-  ctx.lineTo(104, 355);
-  ctx.closePath();
+  ctx.moveTo(195, 835);
+  ctx.bezierCurveTo(275, 665, 405, 495, 565, 225);
   ctx.stroke();
 
-  ctx.fillStyle = '#6A4450';
-  ctx.font = '600 32px Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('Blush Studio', 192, 425);
+  const sprigLeaves: [number, number, number, number, number][] = [
+    [235, 760, 74, 24, -0.68],
+    [262, 710, 68, 22, 0.92],
+    [300, 640, 78, 25, -0.58],
+    [336, 585, 72, 23, 0.88],
+    [378, 512, 76, 24, -0.52],
+    [418, 452, 70, 22, 0.86],
+    [460, 385, 72, 22, -0.48],
+    [504, 315, 64, 20, 0.82],
+    [545, 255, 56, 17, 0.12]
+  ];
+  sprigLeaves.forEach(([lx, ly, ll, lw, la]) => drawLeaf(lx, ly, ll, lw, la));
 
-  ctx.fillStyle = '#A87886';
-  ctx.font = '500 14px sans-serif';
-  ctx.fillText('CURATED WORKSPACE', 192, 456);
+  // Secondary slender eucalyptus branch curving toward upper left
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(318, 608);
+  ctx.bezierCurveTo(275, 480, 240, 360, 225, 195);
+  ctx.stroke();
+
+  const drawRoundLeaf = (x: number, y: number, r: number, angle: number) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.ellipse(0, -r * 0.95, r * 0.78, r, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  };
+  drawRoundLeaf(282, 515, 26, -0.75);
+  drawRoundLeaf(278, 465, 24, 0.72);
+  drawRoundLeaf(254, 410, 25, -0.65);
+  drawRoundLeaf(248, 355, 22, 0.68);
+  drawRoundLeaf(234, 295, 22, -0.55);
+  drawRoundLeaf(228, 242, 19, 0.45);
+  drawRoundLeaf(225, 196, 17, -0.05);
 
   return finalizeTexture(canvas, {
     colorSpace: THREE.SRGBColorSpace,
@@ -772,8 +885,8 @@ export function createCloudNotesTextures(anisotropy: number) {
 export function createContactShadowTexture() {
   const [canvas, ctx] = createCanvas(256, 256);
   const grad = ctx.createRadialGradient(128, 128, 14, 128, 128, 124);
-  grad.addColorStop(0, 'rgba(54, 28, 38, 0.36)');
-  grad.addColorStop(0.55, 'rgba(54, 28, 38, 0.14)');
+  grad.addColorStop(0, 'rgba(54, 28, 38, 0.44)');
+  grad.addColorStop(0.55, 'rgba(54, 28, 38, 0.18)');
   grad.addColorStop(1, 'rgba(54, 28, 38, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 256);
@@ -964,6 +1077,101 @@ export function createMagicKeyboardLegendTexture(anisotropy: number) {
   return finalizeTexture(canvas, {
     colorSpace: THREE.SRGBColorSpace,
     anisotropy,
+    wrap: THREE.ClampToEdgeWrapping
+  });
+}
+
+/**
+ * Generates a rich espresso & warm caramel crema liquid texture with subtle micro-foam swirl.
+ */
+export function createCoffeeSurfaceTexture(anisotropy: number) {
+  const [canvas, ctx] = createCanvas(512, 512);
+  const cx = 256;
+  const cy = 256;
+
+  // Deep roasted espresso base with warm hazelnut crema rim gradient
+  const baseGrad = ctx.createRadialGradient(cx - 14, cy - 12, 32, cx, cy, 256);
+  baseGrad.addColorStop(0.0, '#2C150D');
+  baseGrad.addColorStop(0.54, '#4B2719');
+  baseGrad.addColorStop(0.78, '#875133');
+  baseGrad.addColorStop(0.92, '#BA8156');
+  baseGrad.addColorStop(1.0, '#D4A177');
+  ctx.fillStyle = baseGrad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Subtle concentric crema ring & warm organic micro-bubbles near rim
+  let seed = 4109;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < 240; i++) {
+    const angle = rand() * Math.PI * 2;
+    const rad = 148 + rand() * 98;
+    const bx = cx + Math.cos(angle) * rad;
+    const by = cy + Math.sin(angle) * rad;
+    const br = 1.1 + rand() * 3.2;
+    ctx.fillStyle = rand() > 0.35 ? 'rgba(224, 180, 140, 0.24)' : 'rgba(65, 31, 18, 0.20)';
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Delicate latte/crema swirl ribbon across center
+  ctx.save();
+  ctx.strokeStyle = 'rgba(222, 178, 138, 0.28)';
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(155, 225);
+  ctx.bezierCurveTo(210, 185, 295, 295, 345, 240);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(240, 206, 172, 0.18)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(185, 265);
+  ctx.bezierCurveTo(235, 295, 285, 215, 330, 210);
+  ctx.stroke();
+  ctx.restore();
+
+  return finalizeTexture(canvas, {
+    colorSpace: THREE.SRGBColorSpace,
+    anisotropy,
+    wrap: THREE.ClampToEdgeWrapping
+  });
+}
+
+/**
+ * Generates a delicate, thin S-curved warm-white steam filament texture
+ * with smooth horizontal and vertical alpha falloff (zero cloud blobs or hard edges).
+ */
+export function createSteamWispTexture() {
+  const [canvas, ctx] = createCanvas(128, 256);
+  ctx.clearRect(0, 0, 128, 256);
+
+  // Tapered soft vapor strokes along a gentle rising S-curve (delicate filament, 0% alpha edges)
+  for (let i = 0; i <= 56; i++) {
+    const t = i / 56; // 0 = top, 1 = bottom
+    const y = 18 + t * 220;
+    const x = 64 + Math.sin(t * Math.PI * 2.2 + 0.35) * 18;
+    const envelope = Math.sin(t * Math.PI);
+    const r = 10 + envelope * 14;
+    const alpha = Math.pow(envelope, 0.85) * 0.38;
+
+    const grad = ctx.createRadialGradient(x, y, 1, x, y, r);
+    grad.addColorStop(0.0, `rgba(255, 253, 250, ${alpha})`);
+    grad.addColorStop(0.45, `rgba(255, 251, 247, ${alpha * 0.52})`);
+    grad.addColorStop(1.0, 'rgba(255, 251, 247, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  return finalizeTexture(canvas, {
+    colorSpace: THREE.SRGBColorSpace,
+    anisotropy: 1,
     wrap: THREE.ClampToEdgeWrapping
   });
 }

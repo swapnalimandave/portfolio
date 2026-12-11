@@ -173,6 +173,7 @@ export default function App() {
       {/* 3D Blush Studio Workspace */}
       <WorkspaceCanvas
         cameraMode={cameraMode}
+        windows={windows}
         onCameraModeChange={handleCameraModeSelect}
         onScreenHostReady={setScreenHostEl}
         onFrontFacingChange={setIsFrontFacing}
