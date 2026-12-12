@@ -1,6 +1,6 @@
 {
-  "name": "Blush Studio — Swapnali Mandave",
-  "description": "Interactive 3D developer portfolio workspace and BlushOS desktop environment for Swapnali Mandave.",
+  "name": " Swapnali Mandave",
+  "description": "Interactive 3D developer portfolio of Swapnali Mandave.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
