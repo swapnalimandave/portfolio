@@ -13,7 +13,7 @@ export interface MonitorScreenRenderInput {
 export const MONITOR_TEX_WIDTH = 3120;
 export const MONITOR_TEX_HEIGHT = 1875;
 
-const DESKTOP_APPS: {
+const DOCK_APPS: {
   id: AppId | 'linkedin' | 'github';
   label: string;
   bg: string;
@@ -654,35 +654,42 @@ export function renderBlushScreenToCanvas(
   ctx.textAlign = 'left';
 
   // 3. Desktop Icons Grid (2 columns x 4 rows)
-  DESKTOP_APPS.forEach((app, idx) => {
+  DOCK_APPS.forEach((app, idx) => {
     const col = Math.floor(idx / 4);
     const row = idx % 4;
-    const cellX = 14 + col * 80;
-    const cellY = barH + 14 + row * 78;
+    const cellX = 14 + col * 84;
+    const cellY = barH + 14 + row * 80;
 
-    const iconX = cellX + 14;
-    const iconY = cellY + 4;
-    drawRoundedRect(ctx, iconX, iconY, 44, 44, 14);
+    const iconX = cellX + 16;
+    const iconY = cellY + 6;
+    ctx.save();
+    ctx.shadowColor = 'rgba(74, 36, 50, 0.12)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 2;
+    drawRoundedRect(ctx, iconX, iconY, 44, 44, 12);
     ctx.fillStyle = app.bg;
     ctx.fill();
+    ctx.restore();
+
+    drawRoundedRect(ctx, iconX, iconY, 44, 44, 12);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    drawAppGlyph(ctx, app.glyph, iconX + 22, iconY + 22, 24, app.fg);
+    drawAppGlyph(ctx, app.glyph, iconX + 22, iconY + 22, 22, app.fg);
 
     ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
     const textW = ctx.measureText(app.label).width;
     const badgeW = textW + 12;
-    const badgeX = cellX + 36 - badgeW / 2;
-    const badgeY = iconY + 48;
-    drawRoundedRect(ctx, badgeX, badgeY, badgeW, 17, 4);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    const badgeX = cellX + 38 - badgeW / 2;
+    const badgeY = iconY + 50;
+    drawRoundedRect(ctx, badgeX, badgeY, badgeW, 17, 5);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
     ctx.fill();
 
-    ctx.fillStyle = '#3B232B';
+    ctx.fillStyle = '#362027';
     ctx.textAlign = 'center';
-    ctx.fillText(app.label, cellX + 36, badgeY + 12);
+    ctx.fillText(app.label, cellX + 38, badgeY + 12);
     ctx.textAlign = 'left';
   });
 
@@ -749,7 +756,6 @@ export function renderBlushScreenToCanvas(
   });
 
   // 5. Bottom Blush Dock
-  const dockCount = DESKTOP_APPS.length;
   const dockW = 20 + 6 * 48 + 5 * 6 + 13 + 2 * 48 + 6;
   const dockH = 60;
   const dockX = (logicalW - dockW) / 2;
@@ -770,7 +776,7 @@ export function renderBlushScreenToCanvas(
   ctx.stroke();
 
   let curX = dockX + 10;
-  DESKTOP_APPS.forEach((app, idx) => {
+  DOCK_APPS.forEach((app, idx) => {
     if (idx === 6) {
       ctx.fillStyle = '#E5C9D3';
       ctx.fillRect(curX + 2, dockY + 16, 1, 28);

@@ -13,6 +13,8 @@ function createMockCanvas() {
     save() {},
     restore() {},
     scale() {},
+    translate() {},
+    rotate() {},
     fillStyle: '',
     strokeStyle: '',
     lineWidth: 1,
@@ -29,12 +31,15 @@ function createMockCanvas() {
     },
     fillRect() {},
     beginPath() {},
+    closePath() {},
     roundRect() {},
     fill() {},
     stroke() {},
     clip() {},
     moveTo() {},
     lineTo() {},
+    quadraticCurveTo() {},
+    bezierCurveTo() {},
     arc() {},
     drawImage() {},
     measureText(text: string) {
@@ -54,7 +59,7 @@ function createMockCanvas() {
   };
 }
 
-test('renderBlushScreenToCanvas renders BlushOS chrome and active window state consistently', () => {
+test('renderBlushScreenToCanvas renders BlushOS chrome, desktop icons, and active window state consistently', () => {
   const bounds = { width: 1040, height: 625, topBarHeight: 30, dockReservedHeight: 68 };
   const windows = openWindow(openWindow([], 'about', bounds), 'projects', bounds);
   const { canvas, calls } = createMockCanvas();
@@ -67,8 +72,13 @@ test('renderBlushScreenToCanvas renders BlushOS chrome and active window state c
   });
 
   assert.ok(calls.includes('BlushOS'));
-  assert.ok(calls.some((t) => t.includes('Projects')));
   assert.ok(calls.includes('About'));
+  assert.ok(calls.includes('Projects'));
+  assert.ok(calls.includes('Skills'));
   assert.ok(calls.includes('Calculator'));
+  assert.ok(calls.includes('Resume'));
+  assert.ok(calls.includes('Contact'));
+  assert.ok(calls.includes('LinkedIn'));
+  assert.ok(calls.includes('GitHub'));
   assert.ok(calls.includes('Zoom Screen'));
 });

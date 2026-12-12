@@ -216,20 +216,19 @@ export const BlushDesktop: React.FC<BlushDesktopProps> = ({
             <button
               key={app.id}
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenApp(app.id);
-              }}
+              data-testid={`desktop-icon-${app.id}`}
+              onClick={() => onOpenApp(app.id)}
+              onDoubleClick={() => onOpenApp(app.id)}
               aria-label={`Open ${app.label}`}
-              className="group w-[72px] py-1 px-1 rounded-xl flex flex-col items-center gap-1 hover:bg-white/45 focus-visible:outline-2 focus-visible:outline-[#A64F6C] transition-colors"
+              className="group w-[76px] py-1.5 px-1 rounded-xl flex flex-col items-center gap-1.5 hover:bg-white/45 active:scale-[0.96] transition-all focus-visible:outline-2 focus-visible:outline-[#A64F6C]"
             >
               <div
                 style={{ backgroundColor: app.iconBg, color: app.iconColor }}
-                className="w-11 h-11 rounded-2xl border border-white/80 shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform"
+                className="w-11 h-11 rounded-xl border border-white/80 shadow-[0_2px_6px_rgba(74,36,50,0.12)] flex items-center justify-center group-hover:scale-[1.06] transition-transform"
               >
                 <Icon className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-semibold text-[#3B232B] px-1.5 py-0.5 rounded bg-white/70 leading-tight whitespace-nowrap">
+              <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-[5px] leading-tight whitespace-nowrap bg-white/75 text-[#362027] shadow-[0_1px_2px_rgba(54,32,39,0.08)]">
                 {app.label}
               </span>
             </button>
@@ -240,14 +239,14 @@ export const BlushDesktop: React.FC<BlushDesktopProps> = ({
           href={PORTFOLIO_DATA.contact.linkedinUrl}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          aria-label="Open Swapnali Mandave LinkedIn profile in new tab"
-          className="group w-[72px] py-1 px-1 rounded-xl flex flex-col items-center gap-1 hover:bg-white/45 focus-visible:outline-2 focus-visible:outline-[#A64F6C] transition-colors"
+          data-testid="desktop-icon-linkedin"
+          aria-label="Open LinkedIn profile in new tab"
+          className="group w-[76px] py-1.5 px-1 rounded-xl flex flex-col items-center gap-1.5 hover:bg-white/45 active:scale-[0.96] transition-all focus-visible:outline-2 focus-visible:outline-[#A64F6C]"
         >
-          <div className="w-11 h-11 rounded-2xl bg-[#E8EFF8] text-[#265A8E] border border-white/80 shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform">
+          <div className="w-11 h-11 rounded-xl bg-[#E8EFF8] text-[#265A8E] border border-white/80 shadow-[0_2px_6px_rgba(74,36,50,0.12)] flex items-center justify-center group-hover:scale-[1.06] transition-transform">
             <Linkedin className="w-5 h-5" />
           </div>
-          <span className="text-[11px] font-semibold text-[#3B232B] px-1.5 py-0.5 rounded bg-white/70 leading-tight whitespace-nowrap">
+          <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-[5px] leading-tight whitespace-nowrap bg-white/75 text-[#362027] shadow-[0_1px_2px_rgba(54,32,39,0.08)]">
             LinkedIn
           </span>
         </a>
@@ -256,14 +255,14 @@ export const BlushDesktop: React.FC<BlushDesktopProps> = ({
           href={PORTFOLIO_DATA.contact.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          aria-label="Open Swapnali Mandave GitHub profile in new tab"
-          className="group w-[72px] py-1 px-1 rounded-xl flex flex-col items-center gap-1 hover:bg-white/45 focus-visible:outline-2 focus-visible:outline-[#A64F6C] transition-colors"
+          data-testid="desktop-icon-github"
+          aria-label="Open GitHub profile in new tab"
+          className="group w-[76px] py-1.5 px-1 rounded-xl flex flex-col items-center gap-1.5 hover:bg-white/45 active:scale-[0.96] transition-all focus-visible:outline-2 focus-visible:outline-[#A64F6C]"
         >
-          <div className="w-11 h-11 rounded-2xl bg-[#EFE8EC] text-[#35232A] border border-white/80 shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform">
+          <div className="w-11 h-11 rounded-xl bg-[#EFE8EC] text-[#35232A] border border-white/80 shadow-[0_2px_6px_rgba(74,36,50,0.12)] flex items-center justify-center group-hover:scale-[1.06] transition-transform">
             <Github className="w-5 h-5" />
           </div>
-          <span className="text-[11px] font-semibold text-[#3B232B] px-1.5 py-0.5 rounded bg-white/70 leading-tight whitespace-nowrap">
+          <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-[5px] leading-tight whitespace-nowrap bg-white/75 text-[#362027] shadow-[0_1px_2px_rgba(54,32,39,0.08)]">
             GitHub
           </span>
         </a>

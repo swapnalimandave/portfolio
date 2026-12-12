@@ -18,10 +18,12 @@ import { CHAIR_SPEC } from './chairSpec';
 import {
   DeskBookCoverTextures,
   FrontWallStudyTextures,
+  LibraryBookshelfTextures,
   PbrStudioSurfaceTextures,
   PlushRugTextures,
   evalRugPatternHeight
 } from './textures';
+import { buildLibraryBookshelf } from './libraryBookshelf';
 import {
   CURTAIN_SPEC,
   DRAWER_SPEC,
@@ -1307,6 +1309,7 @@ export function buildBlushWorkspace(params: {
   coffeeMap: THREE.Texture;
   steamWispMap: THREE.Texture;
   surfaceTextures: PbrStudioSurfaceTextures;
+  libraryBookshelfTextures: LibraryBookshelfTextures;
 }): WorkspaceHandles {
   const root = new THREE.Group();
   const geometries: THREE.BufferGeometry[] = [];
@@ -1336,10 +1339,16 @@ export function buildBlushWorkspace(params: {
     params.editorialArtMap,
     params.frontWallTextures.pegboardMap,
     params.frontWallTextures.pegboardBumpMap,
+    params.frontWallTextures.pegboardNormalMap,
+    params.frontWallTextures.pegboardRoughnessMap,
     params.frontWallTextures.motivationalPrintMap,
     params.frontWallTextures.creativeArtworkMap,
     params.frontWallTextures.studyDiagramMap,
     params.frontWallTextures.studyChecklistMap,
+    params.frontWallTextures.javaNotesMap,
+    params.frontWallTextures.htmlCssNotesMap,
+    params.frontWallTextures.sqlNotesMap,
+    params.frontWallTextures.washiTapeMap,
     params.frontWallTextures.bookClothBumpMap,
     params.frontWallTextures.bookClothNormalMap,
     params.frontWallTextures.bookPagesEdgeMap,
@@ -1391,7 +1400,15 @@ export function buildBlushWorkspace(params: {
     params.surfaceTextures.corkNormalMap,
     params.surfaceTextures.corkRoughnessMap,
     params.surfaceTextures.woodyBarkMap,
-    params.surfaceTextures.woodyBarkNormalMap
+    params.surfaceTextures.woodyBarkNormalMap,
+    params.libraryBookshelfTextures.verticalWoodMap,
+    params.libraryBookshelfTextures.verticalWoodNormalMap,
+    params.libraryBookshelfTextures.verticalWoodRoughnessMap,
+    params.libraryBookshelfTextures.backPanelMap,
+    params.libraryBookshelfTextures.backPanelNormalMap,
+    params.libraryBookshelfTextures.backPanelRoughnessMap,
+    params.libraryBookshelfTextures.spineAtlasMap,
+    params.libraryBookshelfTextures.coverAtlasMap
   ];
 
   const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
@@ -2351,11 +2368,16 @@ export function buildBlushWorkspace(params: {
   );
   const washiTapeMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: '#E7B6C4',
-      roughness: 0.62,
+      color: '#FFFFFF',
+      map: params.frontWallTextures.washiTapeMap,
+      normalMap: params.frontWallTextures.paperNormalMap,
+      normalScale: new THREE.Vector2(0.10, 0.10),
+      roughness: 0.64,
       metalness: 0.0,
       transparent: true,
-      opacity: 0.86
+      alphaTest: 0.08,
+      opacity: 0.94,
+      depthWrite: false
     })
   );
 
@@ -3127,7 +3149,7 @@ export function buildBlushWorkspace(params: {
   buildWallFrame(0.62, 1.67, 0.34, 0.405, params.frontWallTextures.motivationalPrintMap, 0.020);
   buildWallFrame(0.62, 1.29, 0.24, 0.265, params.frontWallTextures.creativeArtworkMap, 0.015);
 
-  // --- 3C. Compact Creative Study Pegboard (Right Zone x = +1.18, y = 1.48) ---
+  // --- 3C. Compact Developer Study Pegboard (Right Zone x = +1.18, y = 1.48) ---
   const pegboardGroup = new THREE.Group();
   pegboardGroup.position.set(1.18, 1.48, -0.892);
   frontWallDecorGroup.add(pegboardGroup);
@@ -3138,29 +3160,46 @@ export function buildBlushWorkspace(params: {
   const pegDepth = 0.022;
 
   const pegShadow = new THREE.Mesh(
-    trackGeo(new THREE.PlaneGeometry(pegW + 0.046, pegH + 0.046)),
+    trackGeo(new THREE.PlaneGeometry(pegW + 0.052, pegH + 0.052)),
     frameWallShadowMat
   );
-  pegShadow.position.set(0.008, -0.011, -0.0055);
+  pegShadow.position.set(0.009, -0.012, -0.0052);
   pegboardGroup.add(pegShadow);
 
   // True 45-degree mitered light-wood outer frame around the perforated pegboard
   buildMiteredFrameRails(pegboardGroup, pegW, pegH, pegFrameT, pegDepth);
 
+  const pegBackW = pegW - pegFrameT * 2; // 0.548
+  const pegBackH = pegH - pegFrameT * 2; // 0.448
+
+  // Dark recessed backing shadow plate behind the perforated board so holes look genuinely hollow
+  const pegCavityMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#3A2A29',
+      roughness: 0.92,
+      metalness: 0.0
+    })
+  );
+  const pegCavityBack = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(pegBackW - 0.002, pegBackH - 0.002, 0.002)),
+    pegCavityMat
+  );
+  pegCavityBack.position.z = 0.0038;
+  pegboardGroup.add(pegCavityBack);
+
   const pegBoardMat = trackMat(
     new THREE.MeshPhysicalMaterial({
       color: '#FFFFFF',
       map: params.frontWallTextures.pegboardMap,
-      bumpMap: params.frontWallTextures.pegboardBumpMap,
-      bumpScale: 0.0045,
-      roughness: 0.62,
+      normalMap: params.frontWallTextures.pegboardNormalMap,
+      normalScale: new THREE.Vector2(1.2, 1.2),
+      roughnessMap: params.frontWallTextures.pegboardRoughnessMap,
+      roughness: 0.72,
       metalness: 0.02,
       clearcoat: 0.08,
-      clearcoatRoughness: 0.45
+      clearcoatRoughness: 0.48
     })
   );
-  const pegBackW = pegW - pegFrameT * 2; // 0.548
-  const pegBackH = pegH - pegFrameT * 2; // 0.448
   const pegBackboard = addShadowMesh(
     pegboardGroup,
     trackGeo(new THREE.BoxGeometry(pegBackW, pegBackH, 0.009)),
@@ -3169,21 +3208,116 @@ export function buildBlushWorkspace(params: {
   );
   pegBackboard.position.z = 0.0095;
 
-  // 4 Turned rose-gold corner standoff pins
+  // Inner rabbet shadow border where perforated panel recesses into the mitered wooden frame
+  const pegRabbetShape = makeRoundedRectShape(pegBackW, pegBackH, 0.0005);
+  const pegRabbetHole = new THREE.Path();
+  pegRabbetHole.moveTo(-(pegBackW * 0.5 - 0.0032), -(pegBackH * 0.5 - 0.0032));
+  pegRabbetHole.lineTo(-(pegBackW * 0.5 - 0.0032), pegBackH * 0.5 - 0.0032);
+  pegRabbetHole.lineTo(pegBackW * 0.5 - 0.0032, pegBackH * 0.5 - 0.0032);
+  pegRabbetHole.lineTo(pegBackW * 0.5 - 0.0032, -(pegBackH * 0.5 - 0.0032));
+  pegRabbetHole.closePath();
+  pegRabbetShape.holes.push(pegRabbetHole);
+  const pegRabbetShadowMat = trackMat(
+    new THREE.MeshBasicMaterial({
+      color: '#4B3429',
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false
+    })
+  );
+  const pegRabbetMesh = new THREE.Mesh(trackGeo(new THREE.ShapeGeometry(pegRabbetShape)), pegRabbetShadowMat);
+  pegRabbetMesh.position.z = 0.0144;
+  pegboardGroup.add(pegRabbetMesh);
+
+  // 4 Precision turned rose-gold corner standoff bolts (collar washer + cap screw + slot)
+  const screwSlotMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#634345',
+      roughness: 0.72,
+      metalness: 0.25
+    })
+  );
   [
     [-pegBackW * 0.5 + 0.018, pegBackH * 0.5 - 0.018],
     [pegBackW * 0.5 - 0.018, pegBackH * 0.5 - 0.018],
     [-pegBackW * 0.5 + 0.018, -pegBackH * 0.5 + 0.018],
     [pegBackW * 0.5 - 0.018, -pegBackH * 0.5 + 0.018]
-  ].forEach(([sx, sy]) => {
-    const standoff = addShadowMesh(
+  ].forEach(([sx, sy], idx) => {
+    const boltShadow = new THREE.Mesh(
+      trackGeo(new THREE.CircleGeometry(0.0068, 16)),
+      frameWallShadowMat
+    );
+    boltShadow.position.set(sx + 0.001, sy - 0.0012, 0.0143);
+    pegboardGroup.add(boltShadow);
+
+    const washer = addShadowMesh(
       pegboardGroup,
-      trackGeo(new THREE.CylinderGeometry(0.0044, 0.0044, 0.008, 14)),
+      trackGeo(new THREE.CylinderGeometry(0.0056, 0.0059, 0.0018, 16)),
       roseGoldMat
     );
-    standoff.rotation.x = Math.PI / 2;
-    standoff.position.set(sx, sy, 0.017);
+    washer.rotation.x = Math.PI / 2;
+    washer.position.set(sx, sy, 0.0151);
+
+    const cap = addShadowMesh(
+      pegboardGroup,
+      trackGeo(new THREE.CylinderGeometry(0.0036, 0.0040, 0.0050, 16)),
+      roseGoldMat
+    );
+    cap.rotation.x = Math.PI / 2;
+    cap.position.set(sx, sy, 0.0184);
+
+    const slot = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.0048, 0.0008, 0.0012)),
+      screwSlotMat
+    );
+    slot.position.set(sx, sy, 0.0209);
+    slot.rotation.z = 0.35 * (idx % 2 === 0 ? 1 : -1);
+    pegboardGroup.add(slot);
   });
+
+  // Pushpin material variants (rose gold, blush enamel, warm cream enamel) & steel needle
+  const blushPinMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: '#D895A7',
+      roughness: 0.28,
+      metalness: 0.04,
+      clearcoat: 0.72,
+      clearcoatRoughness: 0.18
+    })
+  );
+  const creamPinMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: '#F3EAE0',
+      roughness: 0.32,
+      metalness: 0.02,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.22
+    })
+  );
+  const pinNeedleMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#CFC8C4',
+      roughness: 0.24,
+      metalness: 0.88
+    })
+  );
+
+  // Reusable sculpted hourglass pushpin LatheGeometry
+  const pushPinHeadGeo = trackGeo(
+    new THREE.LatheGeometry(
+      [
+        new THREE.Vector2(0, 0),
+        new THREE.Vector2(0.0038, 0),
+        new THREE.Vector2(0.0038, 0.0012),
+        new THREE.Vector2(0.0021, 0.0032),
+        new THREE.Vector2(0.0042, 0.0052),
+        new THREE.Vector2(0.0042, 0.0068),
+        new THREE.Vector2(0.0024, 0.0074),
+        new THREE.Vector2(0, 0.0075)
+      ],
+      16
+    )
+  );
 
   // Helper for realistic 3D undulating/curled paper sheets, photos & sticky notes
   const addPinnedBoardItem = (opts: {
@@ -3194,11 +3328,12 @@ export function buildBlushWorkspace(params: {
     h: number;
     rotZ: number;
     map: THREE.Texture;
-    pinMode: 'singlePin' | 'doublePin' | 'washiTape';
+    pinMode: 'singlePin' | 'doublePin' | 'washiTape' | 'clipped';
+    pinColor?: 'roseGold' | 'blushEnamel' | 'creamEnamel';
     curlAmount?: number;
   }) => {
     const ig = new THREE.Group();
-    ig.position.set(opts.x, opts.y, 0.0155 + opts.zOffset);
+    ig.position.set(opts.x, opts.y, 0.0154 + opts.zOffset);
     ig.rotation.z = opts.rotZ;
     pegboardGroup.add(ig);
 
@@ -3206,7 +3341,7 @@ export function buildBlushWorkspace(params: {
       trackGeo(new THREE.PlaneGeometry(opts.w + 0.012, opts.h + 0.012)),
       frameWallShadowMat
     );
-    drop.position.set(0.003, -0.004, -0.0008);
+    drop.position.set(0.0032, -0.0042, -0.0009);
     ig.add(drop);
 
     const faceMat = trackMat(
@@ -3214,7 +3349,7 @@ export function buildBlushWorkspace(params: {
         color: '#FFFFFF',
         map: opts.map,
         normalMap: params.frontWallTextures.paperNormalMap,
-        normalScale: new THREE.Vector2(0.14, 0.14),
+        normalScale: new THREE.Vector2(0.15, 0.15),
         roughness: 0.90,
         metalness: 0.0,
         sheen: 0.24,
@@ -3224,146 +3359,193 @@ export function buildBlushWorkspace(params: {
       })
     );
 
-    const curl = opts.curlAmount ?? 0.0018;
-    const sheetGeo = trackGeo(new THREE.PlaneGeometry(opts.w, opts.h, 6, 10));
+    const curl = opts.curlAmount ?? 0.0019;
+    const sheetGeo = trackGeo(new THREE.PlaneGeometry(opts.w, opts.h, 8, 12));
     const posAttr = sheetGeo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < posAttr.count; i++) {
       const px = posAttr.getX(i);
       const py = posAttr.getY(i);
       const normFromTop = Math.max(0, (opts.h * 0.5 - py) / opts.h);
+      const cornerFactor = Math.max(0, px / (opts.w * 0.5)) * normFromTop;
       const sideWave = Math.sin((px / opts.w) * Math.PI) * 0.0007;
-      posAttr.setZ(i, Math.pow(normFromTop, 1.85) * curl + sideWave * normFromTop);
+      posAttr.setZ(
+        i,
+        Math.pow(normFromTop, 1.8) * curl +
+          Math.pow(cornerFactor, 2.0) * curl * 0.45 +
+          sideWave * normFromTop
+      );
     }
     sheetGeo.computeVertexNormals();
     const sheetMesh = addShadowMesh(ig, sheetGeo, faceMat, { cast: true, receive: true });
     sheetMesh.position.z = 0.0006;
 
+    const pinMat =
+      opts.pinColor === 'blushEnamel'
+        ? blushPinMat
+        : opts.pinColor === 'creamEnamel'
+          ? creamPinMat
+          : roseGoldMat;
+
     const addPushPin = (px: number, py: number) => {
-      const pinPts = [
-        new THREE.Vector2(0, 0),
-        new THREE.Vector2(0.0034, 0),
-        new THREE.Vector2(0.0022, 0.0028),
-        new THREE.Vector2(0.0044, 0.0042),
-        new THREE.Vector2(0.0044, 0.0064),
-        new THREE.Vector2(0, 0.0066)
-      ];
-      const pinMesh = addShadowMesh(ig, trackGeo(new THREE.LatheGeometry(pinPts, 14)), roseGoldMat);
+      const pinShadow = new THREE.Mesh(
+        trackGeo(new THREE.CircleGeometry(0.0052, 14)),
+        frameWallShadowMat
+      );
+      pinShadow.position.set(px + 0.0012, py - 0.0014, 0.0009);
+      ig.add(pinShadow);
+
+      const needle = new THREE.Mesh(
+        trackGeo(new THREE.CylinderGeometry(0.00065, 0.0005, 0.0038, 8)),
+        pinNeedleMat
+      );
+      needle.rotation.x = Math.PI / 2;
+      needle.position.set(px, py, 0.0006);
+      ig.add(needle);
+
+      const pinMesh = addShadowMesh(ig, pushPinHeadGeo, pinMat);
       pinMesh.rotation.x = Math.PI / 2;
-      pinMesh.position.set(px, py, 0.001);
+      pinMesh.position.set(px, py, 0.0014);
     };
 
     if (opts.pinMode === 'singlePin') {
-      addPushPin(0, opts.h * 0.5 - 0.009);
+      addPushPin(0, opts.h * 0.5 - 0.0085);
     } else if (opts.pinMode === 'doublePin') {
-      addPushPin(-opts.w * 0.36, opts.h * 0.5 - 0.010);
-      addPushPin(opts.w * 0.36, opts.h * 0.5 - 0.010);
-    } else {
-      const tape = addShadowMesh(
-        ig,
-        trackGeo(new THREE.BoxGeometry(Math.min(0.042, opts.w * 0.44), 0.011, 0.0008)),
-        washiTapeMat,
-        { cast: false, receive: true }
+      addPushPin(-opts.w * 0.36, opts.h * 0.5 - 0.0095);
+      addPushPin(opts.w * 0.36, opts.h * 0.5 - 0.0095);
+    } else if (opts.pinMode === 'washiTape') {
+      const tapeW = Math.min(0.044, opts.w * 0.46);
+      const tapeGeo = trackGeo(new THREE.PlaneGeometry(tapeW, 0.0125, 4, 1));
+      const tPos = tapeGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < tPos.count; i++) {
+        const tx = tPos.getX(i);
+        tPos.setZ(i, Math.cos((tx / tapeW) * Math.PI) * 0.0005);
+      }
+      tapeGeo.computeVertexNormals();
+
+      const tapeShadow = new THREE.Mesh(
+        trackGeo(new THREE.PlaneGeometry(tapeW + 0.002, 0.012)),
+        frameWallShadowMat
       );
+      tapeShadow.position.set(0.0012, opts.h * 0.5 - 0.002, 0.0010);
+      tapeShadow.rotation.z = -opts.rotZ * 0.55;
+      ig.add(tapeShadow);
+
+      const tape = addShadowMesh(ig, tapeGeo, washiTapeMat, { cast: false, receive: true });
       tape.position.set(0, opts.h * 0.5 - 0.001, 0.0016);
-      tape.rotation.z = -opts.rotZ * 0.6;
+      tape.rotation.z = -opts.rotZ * 0.55;
     }
   };
 
-  // Pinned aesthetic photographs
+  // --- Row 1 (Upper Zone): Polaroid Photo + DSA Flowchart + Weekly Dev To-Do + Polaroid Photo ---
   addPinnedBoardItem({
-    x: -0.192,
-    y: 0.115,
+    x: -0.204,
+    y: 0.126,
     zOffset: 0,
-    w: 0.088,
-    h: 0.110,
-    rotZ: 0.055,
+    w: 0.074,
+    h: 0.092,
+    rotZ: 0.052,
     map: params.frontWallTextures.photoCards[0],
     pinMode: 'singlePin',
+    pinColor: 'blushEnamel',
     curlAmount: 0.0015
   });
   addPinnedBoardItem({
-    x: -0.175,
-    y: -0.004,
-    zOffset: 0.0016,
-    w: 0.084,
-    h: 0.105,
-    rotZ: -0.045,
-    map: params.frontWallTextures.photoCards[1],
-    pinMode: 'washiTape',
-    curlAmount: 0.0016
-  });
-  addPinnedBoardItem({
-    x: 0.214,
-    y: 0.108,
-    zOffset: 0.0012,
-    w: 0.080,
-    h: 0.100,
-    rotZ: -0.050,
-    map: params.frontWallTextures.photoCards[2],
-    pinMode: 'singlePin',
-    curlAmount: 0.0015
-  });
-
-  // Pinned study diagram sheet & weekly study sprint checklist sheet
-  addPinnedBoardItem({
-    x: -0.036,
-    y: 0.080,
+    x: -0.066,
+    y: 0.096,
     zOffset: 0.0008,
-    w: 0.138,
-    h: 0.172,
+    w: 0.132,
+    h: 0.165,
     rotZ: -0.018,
     map: params.frontWallTextures.studyDiagramMap,
     pinMode: 'doublePin',
+    pinColor: 'roseGold',
     curlAmount: 0.0022
   });
   addPinnedBoardItem({
-    x: 0.106,
-    y: 0.082,
+    x: 0.088,
+    y: 0.098,
     zOffset: 0.0014,
-    w: 0.128,
-    h: 0.160,
-    rotZ: 0.024,
+    w: 0.124,
+    h: 0.155,
+    rotZ: 0.022,
     map: params.frontWallTextures.studyChecklistMap,
     pinMode: 'washiTape',
     curlAmount: 0.0022
   });
-
-  // 3 Pastel sticky note reminders with realistic lifted bottom curl
   addPinnedBoardItem({
-    x: -0.052,
-    y: -0.095,
+    x: 0.206,
+    y: 0.130,
+    zOffset: 0.0010,
+    w: 0.072,
+    h: 0.090,
+    rotZ: -0.048,
+    map: params.frontWallTextures.photoCards[1],
+    pinMode: 'singlePin',
+    pinColor: 'creamEnamel',
+    curlAmount: 0.0015
+  });
+
+  // --- Row 2 (Middle Zone): Java Concepts + DBMS & SQL + HTML & CSS + Two Motivational Sticky Notes ---
+  addPinnedBoardItem({
+    x: -0.194,
+    y: -0.002,
+    zOffset: 0.0016,
+    w: 0.094,
+    h: 0.094,
+    rotZ: -0.036,
+    map: params.frontWallTextures.javaNotesMap,
+    pinMode: 'washiTape',
+    curlAmount: 0.0018
+  });
+  addPinnedBoardItem({
+    x: -0.068,
+    y: -0.060,
+    zOffset: 0.0018,
+    w: 0.104,
+    h: 0.096,
+    rotZ: 0.026,
+    map: params.frontWallTextures.sqlNotesMap,
+    pinMode: 'singlePin',
+    pinColor: 'roseGold',
+    curlAmount: 0.0020
+  });
+  addPinnedBoardItem({
+    x: 0.056,
+    y: -0.056,
+    zOffset: 0.0020,
+    w: 0.102,
+    h: 0.094,
+    rotZ: -0.024,
+    map: params.frontWallTextures.htmlCssNotesMap,
+    pinMode: 'washiTape',
+    curlAmount: 0.0020
+  });
+  addPinnedBoardItem({
+    x: 0.206,
+    y: 0.034,
     zOffset: 0.0024,
-    w: 0.062,
-    h: 0.062,
-    rotZ: 0.045,
+    w: 0.054,
+    h: 0.054,
+    rotZ: 0.058,
     map: params.frontWallTextures.stickyNotes[0],
     pinMode: 'singlePin',
-    curlAmount: 0.0045
+    pinColor: 'roseGold',
+    curlAmount: 0.0042
   });
   addPinnedBoardItem({
-    x: 0.026,
-    y: -0.100,
-    zOffset: 0.0032,
-    w: 0.060,
-    h: 0.060,
-    rotZ: -0.055,
+    x: 0.138,
+    y: -0.032,
+    zOffset: 0.0028,
+    w: 0.050,
+    h: 0.050,
+    rotZ: -0.048,
     map: params.frontWallTextures.stickyNotes[1],
-    pinMode: 'washiTape',
-    curlAmount: 0.0045
-  });
-  addPinnedBoardItem({
-    x: 0.098,
-    y: -0.064,
-    zOffset: 0.0026,
-    w: 0.060,
-    h: 0.060,
-    rotZ: 0.032,
-    map: params.frontWallTextures.stickyNotes[2],
     pinMode: 'singlePin',
-    curlAmount: 0.0045
+    pinColor: 'blushEnamel',
+    curlAmount: 0.0040
   });
 
-  // Two compact light-wood pegboard mini-ledges with front lip rail, stationery & greenery
+  // Two compact light-wood pegboard mini-ledges with L-shaped rose-gold wire brackets, stationery & greenery
   const buildPegLedge = (lx: number, ly: number, lw: number, ld: number) => {
     const lg = new THREE.Group();
     lg.position.set(lx, ly, 0.014 + ld * 0.5);
@@ -3373,13 +3555,25 @@ export function buildBlushWorkspace(params: {
     const frontLip = addShadowMesh(lg, trackGeo(new THREE.BoxGeometry(lw, 0.006, 0.005)), lightWoodMat);
     frontLip.position.set(0, 0.001, ld * 0.5 - 0.0025);
     [-lw * 0.34, lw * 0.34].forEach((px) => {
-      const pegPin = addShadowMesh(
+      const collar = addShadowMesh(
         lg,
-        trackGeo(new THREE.CylinderGeometry(0.0028, 0.0028, 0.010, 10)),
+        trackGeo(new THREE.CylinderGeometry(0.0036, 0.0036, 0.0018, 12)),
         roseGoldMat
       );
-      pegPin.rotation.x = Math.PI / 2;
-      pegPin.position.set(px, -0.005, -ld * 0.5 - 0.002);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(px, -0.015, -ld * 0.5 + 0.001);
+
+      const bracketCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(px, -0.015, -ld * 0.5 - 0.003),
+        new THREE.Vector3(px, -0.015, -ld * 0.5 + 0.008),
+        new THREE.Vector3(px, -0.0108, -ld * 0.15),
+        new THREE.Vector3(px, -0.0105, ld * 0.24)
+      ]);
+      addShadowMesh(
+        lg,
+        trackGeo(new THREE.TubeGeometry(bracketCurve, 12, 0.0014, 8, false)),
+        roseGoldMat
+      );
     });
     return lg;
   };
@@ -3397,11 +3591,11 @@ export function buildBlushWorkspace(params: {
   const pegCup = addShadowMesh(leftPegLedge, trackGeo(new THREE.LatheGeometry(pegCupPts, 20)), ceramicBlushMat);
   pegCup.position.set(-0.032, 0, 0.002);
   [
-    { x: -0.037, rz: 0.12, mat: clothIvoryMat },
-    { x: -0.027, rz: -0.10, mat: roseGoldMat }
+    { x: -0.036, rz: 0.11, mat: clothIvoryMat },
+    { x: -0.028, rz: -0.09, mat: roseGoldMat }
   ].forEach((p) => {
-    const pen = addShadowMesh(leftPegLedge, trackGeo(new THREE.CylinderGeometry(0.003, 0.003, 0.078, 10)), p.mat);
-    pen.position.set(p.x, 0.042, 0.002);
+    const pen = addShadowMesh(leftPegLedge, trackGeo(new THREE.CylinderGeometry(0.0028, 0.0028, 0.076, 10)), p.mat);
+    pen.position.set(p.x, 0.045, 0.002);
     pen.rotation.z = p.rz;
   });
   const indexCards = addShadowMesh(
@@ -3440,33 +3634,204 @@ export function buildBlushWorkspace(params: {
     leaf.rotation.x = 0.58;
   });
 
-  const pocketMemo = addShadowMesh(
-    rightPegLedge,
-    trackGeo(new THREE.BoxGeometry(0.044, 0.058, 0.011)),
+  const pocketMemoGroup = new THREE.Group();
+  pocketMemoGroup.position.set(-0.026, 0.0308, -0.005);
+  pocketMemoGroup.rotation.x = -0.16;
+  pocketMemoGroup.rotation.y = 0.12;
+  rightPegLedge.add(pocketMemoGroup);
+
+  addShadowMesh(
+    pocketMemoGroup,
+    trackGeo(new THREE.BoxGeometry(0.044, 0.058, 0.010)),
     clothBlushMat
   );
-  pocketMemo.position.set(-0.026, 0.029, -0.006);
-  pocketMemo.rotation.x = -0.18;
-  pocketMemo.rotation.y = 0.12;
+  const pocketMemoPages = addShadowMesh(
+    pocketMemoGroup,
+    trackGeo(new THREE.BoxGeometry(0.041, 0.055, 0.0075)),
+    creamNotebookMat
+  );
+  pocketMemoPages.position.set(0.0012, 0.0012, 0.0004);
+  const pocketMemoBand = addShadowMesh(
+    pocketMemoGroup,
+    trackGeo(new THREE.BoxGeometry(0.0448, 0.012, 0.0106)),
+    creamNotebookMat
+  );
+  pocketMemoBand.position.set(0, 0.005, 0);
+  const pocketMemoStitch = addShadowMesh(
+    pocketMemoGroup,
+    trackGeo(new THREE.BoxGeometry(0.0022, 0.0584, 0.0108)),
+    roseGoldMat
+  );
+  pocketMemoStitch.position.set(-0.0195, 0, 0);
 
-  // Hanging rose-gold hooks & mini binder clips at bottom center of pegboard
-  [-0.022, 0.032].forEach((hx) => {
-    const hook = addShadowMesh(
+  // --- Hanging Rose-Gold J-Hooks & Foldback Binder Clips Holding Sage Sticky Note & Mini Dev Polaroid ---
+  const addPegHookClipAssembly = (opts: {
+    hx: number;
+    hy: number;
+    cardW: number;
+    cardH: number;
+    rotZ: number;
+    map: THREE.Texture;
+  }) => {
+    // Pegboard hole anchor plate
+    const plate = addShadowMesh(
       pegboardGroup,
-      trackGeo(new THREE.TorusGeometry(0.0075, 0.0017, 8, 16, Math.PI * 1.2)),
+      trackGeo(new THREE.CylinderGeometry(0.0046, 0.0046, 0.0020, 14)),
       roseGoldMat
     );
-    hook.rotation.y = Math.PI / 2;
-    hook.rotation.z = Math.PI * 0.9;
-    hook.position.set(hx, -0.170, 0.020);
+    plate.rotation.x = Math.PI / 2;
+    plate.position.set(opts.hx, opts.hy, 0.0148);
 
-    const clipBody = addShadowMesh(
+    // Sculpted J-hook wire curving out of the pegboard hole
+    const hookCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(opts.hx, opts.hy, 0.012),
+      new THREE.Vector3(opts.hx, opts.hy, 0.021),
+      new THREE.Vector3(opts.hx, opts.hy - 0.006, 0.0245),
+      new THREE.Vector3(opts.hx, opts.hy - 0.003, 0.0285)
+    ]);
+    addShadowMesh(
       pegboardGroup,
-      trackGeo(new THREE.CylinderGeometry(0.0045, 0.0068, 0.013, 3)),
+      trackGeo(new THREE.TubeGeometry(hookCurve, 14, 0.0014, 8, false)),
       roseGoldMat
     );
-    clipBody.position.set(hx, -0.186, 0.024);
+
+    const hookTip = addShadowMesh(
+      pegboardGroup,
+      trackGeo(new THREE.SphereGeometry(0.0022, 10, 10)),
+      roseGoldMat
+    );
+    hookTip.position.set(opts.hx, opts.hy - 0.003, 0.0285);
+
+    // Foldback binder clip suspended cleanly from the J-hook
+    const clipGroup = new THREE.Group();
+    clipGroup.position.set(opts.hx, opts.hy - 0.014, 0.022);
+    clipGroup.rotation.z = opts.rotZ;
+    pegboardGroup.add(clipGroup);
+
+    // Wire loop hanging on the J-hook
+    const topWireCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.0042, 0.001, 0),
+      new THREE.Vector3(-0.0048, 0.009, 0.001),
+      new THREE.Vector3(0, 0.0115, 0.0012),
+      new THREE.Vector3(0.0048, 0.009, 0.001),
+      new THREE.Vector3(0.0042, 0.001, 0)
+    ]);
+    addShadowMesh(
+      clipGroup,
+      trackGeo(new THREE.TubeGeometry(topWireCurve, 16, 0.0008, 8, false)),
+      champagneMat
+    );
+
+    // Triangular folded metal clip jaw
+    const clipTri = new THREE.Shape();
+    clipTri.moveTo(-0.0032, 0.002);
+    clipTri.lineTo(0.0032, 0.002);
+    clipTri.lineTo(0.0050, -0.009);
+    clipTri.lineTo(-0.0050, -0.009);
+    clipTri.closePath();
+    const clipBodyGeo = trackGeo(
+      new THREE.ExtrudeGeometry(clipTri, {
+        depth: 0.014,
+        bevelEnabled: true,
+        bevelThickness: 0.0008,
+        bevelSize: 0.0007,
+        bevelSegments: 2
+      })
+    );
+    clipBodyGeo.rotateY(Math.PI / 2);
+    clipBodyGeo.translate(-0.007, 0, 0);
+    const clipBody = addShadowMesh(clipGroup, clipBodyGeo, roseGoldMat);
+    clipBody.position.set(0, -0.002, 0);
+
+    // Top curled clip spine
+    const clipRoll = addShadowMesh(
+      clipGroup,
+      trackGeo(new THREE.CylinderGeometry(0.0021, 0.0021, 0.015, 10)),
+      roseGoldMat
+    );
+    clipRoll.rotation.z = Math.PI / 2;
+    clipRoll.position.set(0, 0.0005, 0);
+
+    // Secondary front wire handle resting downward against the clipped card
+    const frontWireCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.0042, -0.001, 0.0032),
+      new THREE.Vector3(-0.0046, -0.011, 0.0044),
+      new THREE.Vector3(0, -0.0135, 0.0046),
+      new THREE.Vector3(0.0046, -0.011, 0.0044),
+      new THREE.Vector3(0.0042, -0.001, 0.0032)
+    ]);
+    addShadowMesh(
+      clipGroup,
+      trackGeo(new THREE.TubeGeometry(frontWireCurve, 14, 0.00075, 8, false)),
+      champagneMat
+    );
+
+    // Suspended study card/note pinched cleanly inside the clip jaws
+    const cardY = -0.007 - opts.cardH * 0.5;
+    const cardDrop = new THREE.Mesh(
+      trackGeo(new THREE.PlaneGeometry(opts.cardW + 0.010, opts.cardH + 0.010)),
+      frameWallShadowMat
+    );
+    cardDrop.position.set(0.0028, cardY - 0.0036, -0.0032);
+    clipGroup.add(cardDrop);
+
+    const cardMat = trackMat(
+      new THREE.MeshPhysicalMaterial({
+        color: '#FFFFFF',
+        map: opts.map,
+        normalMap: params.frontWallTextures.paperNormalMap,
+        normalScale: new THREE.Vector2(0.14, 0.14),
+        roughness: 0.90,
+        metalness: 0.0,
+        sheen: 0.22,
+        sheenRoughness: 0.72,
+        sheenColor: new THREE.Color('#FFFDF9'),
+        side: THREE.DoubleSide
+      })
+    );
+    const cardMesh = addShadowMesh(
+      clipGroup,
+      trackGeo(new THREE.PlaneGeometry(opts.cardW, opts.cardH)),
+      cardMat,
+      { cast: true, receive: true }
+    );
+    cardMesh.position.set(0, cardY, -0.0005);
+  };
+
+  addPegHookClipAssembly({
+    hx: -0.050,
+    hy: -0.130,
+    cardW: 0.054,
+    cardH: 0.054,
+    rotZ: -0.025,
+    map: params.frontWallTextures.stickyNotes[2]
   });
+
+  addPegHookClipAssembly({
+    hx: 0.046,
+    hy: -0.130,
+    cardW: 0.058,
+    cardH: 0.072,
+    rotZ: 0.030,
+    map: params.frontWallTextures.photoCards[2]
+  });
+
+  // --- 3D. Tall Traditional Wooden Library Bookshelf (Right-Side Wall, Rightmost Corner) ---
+  const libraryBookshelfGroup = buildLibraryBookshelf({
+    lightWoodTextures: params.lightWoodTextures,
+    libraryTextures: params.libraryBookshelfTextures,
+    bookPagesMap: params.bookPagesMap,
+    paperNormalMap: params.frontWallTextures.paperNormalMap,
+    bookClothNormalMap: params.frontWallTextures.bookClothNormalMap,
+    contactShadowMap: params.contactShadowMap,
+    roseGoldMat,
+    creamNotebookMat,
+    trackGeo,
+    trackMat,
+    addShadowMesh,
+    addContactShadow
+  });
+  roomGroup.add(libraryBookshelfGroup);
 
   // =========================================================
   // 4. CONTINUOUS PAINTED-WOOD BLUSH DESK (Zero Edge Seam)

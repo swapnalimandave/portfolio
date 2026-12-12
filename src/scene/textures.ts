@@ -1,5 +1,13 @@
 import * as THREE from 'three';
 import { MAGIC_KB_SPEC, MAGIC_KEYBOARD_KEYS } from './keyboardLayout';
+import {
+  BOOKSHELF_DIMS,
+  COVER_ATLAS_GRID,
+  LIBRARY_BOOK_SPINES,
+  LIBRARY_COVER_SPECS,
+  LIBRARY_SHELF_BAYS,
+  SPINE_ATLAS_GRID
+} from './libraryBookshelfSpec';
 
 function createCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas');
@@ -2179,10 +2187,16 @@ export function createSteamWispTexture() {
 export interface FrontWallStudyTextures {
   pegboardMap: THREE.Texture;
   pegboardBumpMap: THREE.Texture;
+  pegboardNormalMap: THREE.Texture;
+  pegboardRoughnessMap: THREE.Texture;
   motivationalPrintMap: THREE.Texture;
   creativeArtworkMap: THREE.Texture;
   studyDiagramMap: THREE.Texture;
   studyChecklistMap: THREE.Texture;
+  javaNotesMap: THREE.Texture;
+  htmlCssNotesMap: THREE.Texture;
+  sqlNotesMap: THREE.Texture;
+  washiTapeMap: THREE.Texture;
   bookClothBumpMap: THREE.Texture;
   bookClothNormalMap: THREE.Texture;
   bookPagesEdgeMap: THREE.Texture;
@@ -2195,67 +2209,130 @@ export interface FrontWallStudyTextures {
 
 /**
  * Generates high-resolution, studio-grade procedural textures for the creative
- * study front wall: circular-hole ivory pegboard, designer typography print
- * ("Be curious. Keep creating. Never stop learning."), minimal creativity/tech
- * growth artwork, crisp student study sheets, woven book cloth, layered page
- * edges, pastel sticky notes, and polaroid reference prints.
+ * study front wall: chamfered circular-hole ivory pegboard (color, normal,
+ * roughness), designer typography prints, crisp developer study sheets (DSA,
+ * Java, HTML/CSS, DBMS/SQL, Weekly To-Do), woven book cloth, layered page edges,
+ * pastel sticky notes, washi tape, and polaroid reference prints.
  */
 export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudyTextures {
-  // 1. Perforated Cream/Ivory Pegboard (1024x880 -> matches 0.528 x 0.448 board for true circular holes)
-  const [pegCanvas, pCtx] = createCanvas(1024, 880);
-  const [pegBumpCanvas, pbCtx] = createCanvas(1024, 880);
+  // 1. Perforated Cream/Ivory Pegboard (1536x1256 -> exact 0.548 x 0.448 aspect for true circular holes)
+  const pegW = 1536;
+  const pegH = 1256;
+  const [pegCanvas, pCtx] = createCanvas(pegW, pegH);
+  const [pegHeightCanvas, phCtx] = createCanvas(pegW, pegH);
+  const [pegRoughCanvas, prCtx] = createCanvas(pegW, pegH);
 
-  const pegGrad = pCtx.createLinearGradient(0, 0, 1024, 880);
-  pegGrad.addColorStop(0, '#FCF8F1');
-  pegGrad.addColorStop(0.55, '#F6EFE4');
-  pegGrad.addColorStop(1, '#EEE3D5');
+  const pegGrad = pCtx.createLinearGradient(0, 0, pegW, pegH);
+  pegGrad.addColorStop(0, '#FCF8F2');
+  pegGrad.addColorStop(0.55, '#F6EFE3');
+  pegGrad.addColorStop(1, '#EDE2D3');
   pCtx.fillStyle = pegGrad;
-  pCtx.fillRect(0, 0, 1024, 880);
+  pCtx.fillRect(0, 0, pegW, pegH);
 
-  pbCtx.fillStyle = '#C4C4C4';
-  pbCtx.fillRect(0, 0, 1024, 880);
+  phCtx.fillStyle = '#DCDCDC';
+  phCtx.fillRect(0, 0, pegW, pegH);
 
-  for (let i = 0; i < 2200; i++) {
-    const gx = (i * 199) % 1024;
-    const gy = (i * 331) % 880;
-    pCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(182,162,148,0.05)';
-    pCtx.fillRect(gx, gy, 2, 1);
+  // Satin matte powder-coated wood/board roughness (~0.56 on flat face)
+  prCtx.fillStyle = '#929292';
+  prCtx.fillRect(0, 0, pegW, pegH);
+
+  // Subtle powder-coat micro-stipple & border edge AO
+  for (let i = 0; i < 6500; i++) {
+    const gx = (i * 227) % pegW;
+    const gy = (i * 383 + Math.floor(i / pegW) * 19) % pegH;
+    pCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.20)' : 'rgba(176,154,140,0.055)';
+    pCtx.fillRect(gx, gy, 2, 2);
+    const rv = 140 + ((i * 37) % 18);
+    prCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+    prCtx.fillRect(gx, gy, 2, 2);
+    const hv = 216 + ((i * 29) % 10);
+    phCtx.fillStyle = `rgb(${hv},${hv},${hv})`;
+    phCtx.fillRect(gx, gy, 2, 2);
   }
+
+  // Subtle recessed inner shadow around outer perimeter where board meets wooden frame
+  const edgeTop = pCtx.createLinearGradient(0, 0, 0, 26);
+  edgeTop.addColorStop(0, 'rgba(92, 66, 56, 0.22)');
+  edgeTop.addColorStop(1, 'rgba(92, 66, 56, 0)');
+  pCtx.fillStyle = edgeTop;
+  pCtx.fillRect(0, 0, pegW, 26);
+
+  const edgeLeft = pCtx.createLinearGradient(0, 0, 24, 0);
+  edgeLeft.addColorStop(0, 'rgba(92, 66, 56, 0.16)');
+  edgeLeft.addColorStop(1, 'rgba(92, 66, 56, 0)');
+  pCtx.fillStyle = edgeLeft;
+  pCtx.fillRect(0, 0, 24, pegH);
 
   const cols = 14;
   const rows = 12;
-  const padX = 68;
-  const padY = 62;
-  const stepX = (1024 - padX * 2) / (cols - 1);
-  const stepY = (880 - padY * 2) / (rows - 1);
+  const padX = 102;
+  const padY = 88;
+  const stepX = (pegW - padX * 2) / (cols - 1);
+  const stepY = (pegH - padY * 2) / (rows - 1);
+  const holeR = 13.6;
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const hx = padX + c * stepX;
       const hy = padY + r * stepY;
 
-      // Subtle bevel rim catch-light below hole
-      pCtx.fillStyle = 'rgba(255, 253, 249, 0.80)';
+      // Soft lower-right rim bevel catch-light
+      pCtx.fillStyle = 'rgba(255, 253, 249, 0.88)';
       pCtx.beginPath();
-      pCtx.arc(hx, hy + 1.8, 10.0, 0, Math.PI * 2);
+      pCtx.arc(hx + 1.0, hy + 2.2, holeR + 2.2, 0, Math.PI * 2);
       pCtx.fill();
 
-      // Chamfered recessed shadow inside hole
-      const holeGrad = pCtx.createRadialGradient(hx - 1.4, hy - 1.8, 1.5, hx, hy, 9.2);
-      holeGrad.addColorStop(0, '#443232');
-      holeGrad.addColorStop(0.72, '#6A5552');
-      holeGrad.addColorStop(1, '#C5B4A7');
-      pCtx.fillStyle = holeGrad;
+      // Subtle upper-left outer chamfer rim shadow
+      pCtx.fillStyle = 'rgba(164, 138, 124, 0.42)';
       pCtx.beginPath();
-      pCtx.arc(hx, hy, 8.8, 0, Math.PI * 2);
+      pCtx.arc(hx - 0.6, hy - 0.8, holeR + 1.2, 0, Math.PI * 2);
       pCtx.fill();
 
-      pbCtx.fillStyle = '#121212';
-      pbCtx.beginPath();
-      pbCtx.arc(hx, hy, 9.2, 0, Math.PI * 2);
-      pbCtx.fill();
+      // Cylindrical inner bore wall + deep recessed shadow cavity
+      const boreGrad = pCtx.createRadialGradient(hx + 2.6, hy + 3.0, 2.0, hx, hy, holeR);
+      boreGrad.addColorStop(0, '#3C2B2C');
+      boreGrad.addColorStop(0.55, '#4A3636');
+      boreGrad.addColorStop(0.84, '#7E6762');
+      boreGrad.addColorStop(0.95, '#C4B1A3');
+      boreGrad.addColorStop(1, '#DED0C2');
+      pCtx.fillStyle = boreGrad;
+      pCtx.beginPath();
+      pCtx.arc(hx, hy, holeR, 0, Math.PI * 2);
+      pCtx.fill();
+
+      // Upper-left interior shadow crescent showing physical board thickness
+      pCtx.save();
+      pCtx.beginPath();
+      pCtx.arc(hx, hy, holeR - 0.8, 0, Math.PI * 2);
+      pCtx.clip();
+      pCtx.fillStyle = 'rgba(28, 18, 20, 0.48)';
+      pCtx.beginPath();
+      pCtx.arc(hx + 3.4, hy + 3.8, holeR + 1.5, 0, Math.PI * 2);
+      pCtx.rect(hx - holeR - 4, hy - holeR - 4, holeR * 2 + 8, holeR * 2 + 8);
+      pCtx.fill('evenodd');
+      pCtx.restore();
+
+      // Smooth chamfered heightfield for crisp tangent-space normal map
+      const hGrad = phCtx.createRadialGradient(hx, hy, holeR * 0.45, hx, hy, holeR + 3.2);
+      hGrad.addColorStop(0, '#101010');
+      hGrad.addColorStop(0.55, '#2A2A2A');
+      hGrad.addColorStop(0.82, '#8A8A8A');
+      hGrad.addColorStop(0.94, '#C6C6C6');
+      hGrad.addColorStop(1, '#DCDCDC');
+      phCtx.fillStyle = hGrad;
+      phCtx.beginPath();
+      phCtx.arc(hx, hy, holeR + 3.2, 0, Math.PI * 2);
+      phCtx.fill();
+
+      // Matte interior cut roughness
+      prCtx.fillStyle = '#E6E6E6';
+      prCtx.beginPath();
+      prCtx.arc(hx, hy, holeR + 0.5, 0, Math.PI * 2);
+      prCtx.fill();
     }
   }
+
+  const pegNormalCanvas = heightCanvasToNormalCanvas(pegHeightCanvas, 3.2, false);
 
   // 2. Bookbinding Woven Cloth Bump & Layered Page Edges
   const [clothCanvas, clCtx] = createCanvas(256, 256);
@@ -2286,7 +2363,7 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     pgCtx.fillRect(0, i * 42, 512, 1.2);
   }
 
-  // 2b. Cold-Press Cotton Paper Grain Bump Map (for realistic passe-partout & art paper texture)
+  // 2b. Cold-Press Cotton Paper Grain Bump Map
   const [paperCanvas, papCtx] = createCanvas(512, 512);
   papCtx.fillStyle = '#808080';
   papCtx.fillRect(0, 0, 512, 512);
@@ -2308,6 +2385,102 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     papCtx.stroke();
   }
 
+  // 2c. Semi-Translucent Patterned Blush Washi Tape Texture (256x64)
+  const [washiCanvas, wCtx] = createCanvas(256, 64);
+  wCtx.clearRect(0, 0, 256, 64);
+  wCtx.fillStyle = 'rgba(235, 184, 200, 0.88)';
+  wCtx.beginPath();
+  wCtx.moveTo(6, 3);
+  for (let x = 14; x <= 248; x += 18) {
+    wCtx.lineTo(x, x % 36 === 0 ? 2 : 4);
+  }
+  // Torn right edge
+  wCtx.lineTo(251, 14);
+  wCtx.lineTo(247, 26);
+  wCtx.lineTo(253, 39);
+  wCtx.lineTo(248, 52);
+  wCtx.lineTo(251, 61);
+  for (let x = 242; x >= 10; x -= 18) {
+    wCtx.lineTo(x, x % 36 === 0 ? 62 : 60);
+  }
+  // Torn left edge
+  wCtx.lineTo(3, 50);
+  wCtx.lineTo(8, 37);
+  wCtx.lineTo(2, 23);
+  wCtx.lineTo(7, 11);
+  wCtx.closePath();
+  wCtx.fill();
+
+  wCtx.save();
+  wCtx.clip();
+  wCtx.strokeStyle = 'rgba(255, 249, 244, 0.56)';
+  wCtx.lineWidth = 3.2;
+  for (let sx = -40; sx < 296; sx += 20) {
+    wCtx.beginPath();
+    wCtx.moveTo(sx, 64);
+    wCtx.lineTo(sx + 48, 0);
+    wCtx.stroke();
+  }
+  for (let i = 0; i < 420; i++) {
+    const tx = (i * 73) % 256;
+    const ty = (i * 41) % 64;
+    wCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(155,95,112,0.08)';
+    wCtx.fillRect(tx, ty, 3, 1);
+  }
+  wCtx.restore();
+
+  // Shared helpers for natural tactile cotton paper, subtle edge border, and pinholes
+  const paintCottonPaperBase = (
+    ctx2: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    topColor: string,
+    botColor: string,
+    dotGrid = false
+  ) => {
+    const bg = ctx2.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, topColor);
+    bg.addColorStop(1, botColor);
+    ctx2.fillStyle = bg;
+    ctx2.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < 3600; i++) {
+      const px = (i * 251) % w;
+      const py = (i * 409) % h;
+      ctx2.fillStyle = i % 2 === 0 ? 'rgba(158, 130, 114, 0.055)' : 'rgba(255, 253, 248, 0.22)';
+      ctx2.fillRect(px, py, (i % 3) + 1, 1);
+    }
+
+    if (dotGrid) {
+      ctx2.fillStyle = 'rgba(176, 150, 138, 0.24)';
+      const step = Math.round(w / 22);
+      for (let gx = step; gx < w - step * 0.5; gx += step) {
+        for (let gy = step; gy < h - step * 0.5; gy += step) {
+          ctx2.fillRect(gx, gy, 2.6, 2.6);
+        }
+      }
+    }
+
+    // Crisp physical paper edge definition
+    ctx2.strokeStyle = 'rgba(148, 122, 108, 0.28)';
+    ctx2.lineWidth = 4;
+    ctx2.strokeRect(2, 2, w - 4, h - 4);
+    ctx2.strokeStyle = 'rgba(255, 253, 249, 0.72)';
+    ctx2.lineWidth = 2;
+    ctx2.strokeRect(5, 5, w - 10, h - 10);
+  };
+
+  const paintPinhole = (ctx2: CanvasRenderingContext2D, x: number, y: number) => {
+    const g = ctx2.createRadialGradient(x, y, 2, x, y, 16);
+    g.addColorStop(0, 'rgba(65, 42, 48, 0.52)');
+    g.addColorStop(0.35, 'rgba(150, 118, 108, 0.22)');
+    g.addColorStop(1, 'rgba(150, 118, 108, 0)');
+    ctx2.fillStyle = g;
+    ctx2.beginPath();
+    ctx2.arc(x, y, 16, 0, Math.PI * 2);
+    ctx2.fill();
+  };
+
   // 3. Top Larger Frame: Designer Motivational Print ("Be curious. Keep creating. Never stop learning.")
   const [motCanvas, mCtx] = createCanvas(1024, 1265);
   const drawMotivationalPrint = () => {
@@ -2318,7 +2491,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     mCtx.fillStyle = motBg;
     mCtx.fillRect(0, 0, 1024, 1265);
 
-    // Tactile cotton rag paper fibers
     for (let i = 0; i < 3200; i++) {
       const px = (i * 223) % 1024;
       const py = (i * 389) % 1265;
@@ -2326,7 +2498,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
       mCtx.fillRect(px, py, (i % 3) + 1, 1);
     }
 
-    // Subtle warm blush-pink radial wash behind the quote
     const halo = mCtx.createRadialGradient(512, 580, 40, 512, 580, 420);
     halo.addColorStop(0, 'rgba(229, 173, 190, 0.34)');
     halo.addColorStop(0.62, 'rgba(229, 173, 190, 0.14)');
@@ -2334,7 +2505,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     mCtx.fillStyle = halo;
     mCtx.fillRect(80, 140, 864, 920);
 
-    // Wide blush arch framing the entire typography block cleanly
     mCtx.strokeStyle = 'rgba(198, 128, 148, 0.62)';
     mCtx.lineWidth = 2.8;
     mCtx.beginPath();
@@ -2344,7 +2514,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     mCtx.closePath();
     mCtx.stroke();
 
-    // Double editorial hairline border with corner blush-rose diamonds
     mCtx.strokeStyle = 'rgba(192, 124, 144, 0.72)';
     mCtx.lineWidth = 2.6;
     mCtx.strokeRect(64, 64, 896, 1137);
@@ -2368,7 +2537,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
       mCtx.fill();
     });
 
-    // Top blush-pink editorial four-point spark ornament
     mCtx.fillStyle = '#C77A90';
     mCtx.beginPath();
     mCtx.moveTo(512, 224);
@@ -2385,16 +2553,13 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     mCtx.arc(592, 262, 4.5, 0, Math.PI * 2);
     mCtx.fill();
 
-    // High-contrast Deep Mauve / Warm Brown Typography: "Be curious. Keep creating. Never stop learning."
     mCtx.textAlign = 'center';
     mCtx.textBaseline = 'middle';
 
-    // Line 1: Be curious.
     mCtx.fillStyle = '#3B2129';
     mCtx.font = 'italic 700 104px "Cormorant Garamond", Georgia, serif';
     mCtx.fillText('Be curious.', 512, 444);
 
-    // Refined blush separator flourish
     mCtx.strokeStyle = '#C98598';
     mCtx.lineWidth = 2.6;
     mCtx.beginPath();
@@ -2402,12 +2567,10 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     mCtx.lineTo(612, 534);
     mCtx.stroke();
 
-    // Line 2: Keep creating.
     mCtx.fillStyle = '#3B2129';
     mCtx.font = '700 72px "Plus Jakarta Sans", sans-serif';
     mCtx.fillText('Keep creating.', 512, 628);
 
-    // Refined blush separator flourish
     mCtx.strokeStyle = '#C98598';
     mCtx.lineWidth = 2.6;
     mCtx.beginPath();
@@ -2415,7 +2578,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     mCtx.lineTo(612, 720);
     mCtx.stroke();
 
-    // Line 3: Never stop learning. (fitted comfortably inside arch width)
     mCtx.fillStyle = '#3B2129';
     let line3Size = 86;
     mCtx.font = `italic 700 ${line3Size}px "Cormorant Garamond", Georgia, serif`;
@@ -2425,7 +2587,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     }
     mCtx.fillText('Never stop learning.', 512, 818);
 
-    // Bottom minimalist blush-rose crest
     mCtx.fillStyle = '#B86E84';
     mCtx.beginPath();
     mCtx.arc(512, 954, 6.2, 0, Math.PI * 2);
@@ -2456,12 +2617,10 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
       aCtx.fillRect(px, py, 2, 1);
     }
 
-    // Fine editorial frame border around illustration
     aCtx.strokeStyle = 'rgba(185, 110, 132, 0.62)';
     aCtx.lineWidth = 2.4;
     aCtx.strokeRect(64, 64, 896, 1024);
 
-    // Rich layered dusty-rose arch + deeper sage celestial sun + muted rose crescent backdrop
     aCtx.fillStyle = '#E4A9B9';
     aCtx.beginPath();
     aCtx.arc(512, 468, 290, Math.PI, 0, false);
@@ -2470,32 +2629,27 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     aCtx.closePath();
     aCtx.fill();
 
-    // Rich terracotta-rose inner arch accent
     aCtx.fillStyle = '#C97C93';
     aCtx.beginPath();
     aCtx.arc(432, 576, 174, 0, Math.PI * 2);
     aCtx.fill();
 
-    // Crisp deep sage-eucalyptus celestial disc (growth & balance)
     aCtx.fillStyle = '#7E9972';
     aCtx.beginPath();
     aCtx.arc(642, 376, 130, 0, Math.PI * 2);
     aCtx.fill();
 
-    // Warm ivory crescent highlight cutting gently across lower backdrop
     aCtx.fillStyle = 'rgba(250, 242, 230, 0.68)';
     aCtx.beginPath();
     aCtx.arc(378, 578, 128, 0, Math.PI * 2);
     aCtx.fill();
 
-    // Subtle fine architectural grid arcs
     aCtx.strokeStyle = 'rgba(65, 37, 45, 0.18)';
     aCtx.lineWidth = 2;
     aCtx.beginPath();
     aCtx.arc(512, 535, 318, Math.PI * 1.08, Math.PI * 1.92, false);
     aCtx.stroke();
 
-    // Crisp Open Sketchbook at Base (Learning & Ideas)
     aCtx.save();
     aCtx.fillStyle = '#FFFDF9';
     aCtx.strokeStyle = '#41252D';
@@ -2513,7 +2667,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     aCtx.fill();
     aCtx.stroke();
 
-    // Spine crease & bookmark ribbon
     aCtx.beginPath();
     aCtx.moveTo(512, 808);
     aCtx.lineTo(512, 908);
@@ -2532,7 +2685,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     aCtx.lineWidth = 2.6;
     aCtx.stroke();
 
-    // Crisp sketch lines & mini geometric UI motif on the open pages
     aCtx.strokeStyle = '#B55873';
     aCtx.lineWidth = 3.6;
     aCtx.beginPath();
@@ -2547,7 +2699,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     aCtx.stroke();
     aCtx.restore();
 
-    // Rising Botanical-Circuit Constellation Tree (Technology + Creativity + Growth)
     aCtx.strokeStyle = '#41252D';
     aCtx.lineWidth = 5;
     aCtx.lineCap = 'round';
@@ -2588,7 +2739,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
       [704, 336]
     ]);
 
-    // Rich Sage Botanical Leaves with crisp ink veins
     const paintSageLeaf = (x: number, y: number, len: number, wid: number, ang: number) => {
       aCtx.save();
       aCtx.translate(x, y);
@@ -2616,7 +2766,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     paintSageLeaf(512, 545, 78, 25, -0.62);
     paintSageLeaf(512, 378, 76, 24, 0.64);
 
-    // Rich Rose-Berry, Plum & Ivory Technology Nodes
     const drawNode = (x: number, y: number, r: number, fill: string, ring?: string) => {
       if (ring) {
         aCtx.strokeStyle = ring;
@@ -2641,7 +2790,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     drawNode(428, 422, 19, '#D8829A');
     drawNode(596, 396, 17, '#FFFBF4');
 
-    // Crown Geometric Creativity Blossom / Star at Apex
     aCtx.save();
     aCtx.translate(512, 282);
     for (let p = 0; p < 6; p++) {
@@ -2661,7 +2809,6 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     aCtx.stroke();
     aCtx.restore();
 
-    // Rich Dotted Orbit Arc above Crown
     aCtx.save();
     aCtx.setLineDash([7, 13]);
     aCtx.strokeStyle = 'rgba(65, 37, 45, 0.58)';
@@ -2672,207 +2819,602 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     aCtx.restore();
   };
 
-  // 5. Study Diagram Reference Sheet (1024x1280)
-  const [diagCanvas, dCtx] = createCanvas(1024, 1280);
+  // 5. DSA & Coding Flowchart Revision Sheet (1280x1600)
+  const [diagCanvas, dCtx] = createCanvas(1280, 1600);
   const drawStudyDiagram = () => {
     dCtx.save();
-    dCtx.scale(1024 / 768, 1280 / 960);
-    dCtx.fillStyle = '#FCF8F2';
-    dCtx.fillRect(0, 0, 768, 960);
+    dCtx.scale(1280 / 768, 1600 / 960);
+    paintCottonPaperBase(dCtx, 768, 960, '#FCF8F1', '#F5EDE1', true);
+    paintPinhole(dCtx, 108, 48);
+    paintPinhole(dCtx, 660, 48);
 
-    dCtx.fillStyle = 'rgba(182, 156, 144, 0.28)';
-    for (let gx = 42; gx < 735; gx += 36) {
-      for (let gy = 42; gy < 930; gy += 36) {
-        dCtx.fillRect(gx, gy, 2.5, 2.5);
-      }
-    }
+    // Blush header strip
+    dCtx.fillStyle = 'rgba(239, 194, 208, 0.62)';
+    dCtx.beginPath();
+    dCtx.roundRect(54, 72, 444, 48, 10);
+    dCtx.fill();
 
-    dCtx.fillStyle = 'rgba(241, 200, 212, 0.58)';
-    dCtx.fillRect(54, 68, 390, 38);
-
-    dCtx.fillStyle = '#4B3238';
+    dCtx.fillStyle = '#3F272E';
     dCtx.font = '700 34px "Plus Jakarta Sans", sans-serif';
-    dCtx.fillText('SYSTEMS & UI FLOW', 62, 98);
+    dCtx.fillText('DSA // REVISION NOTES', 68, 108);
 
-    dCtx.fillStyle = '#7F5D66';
-    dCtx.font = '600 20px "JetBrains Mono", monospace';
-    dCtx.fillText('NOTES  //  MODULE 04', 62, 146);
+    dCtx.fillStyle = '#7D5762';
+    dCtx.font = '600 19px "JetBrains Mono", monospace';
+    dCtx.fillText('ARRAYS · TREES · GRAPHS', 68, 154);
 
-    const drawDiagBox = (bx: number, by: number, bw: number, bh: number, label: string, fill: string) => {
+    // Search & Traversal Flowchart
+    const drawNodeBox = (
+      bx: number,
+      by: number,
+      bw: number,
+      bh: number,
+      title: string,
+      sub: string | null,
+      fill: string
+    ) => {
       dCtx.fillStyle = fill;
       dCtx.beginPath();
-      dCtx.roundRect(bx, by, bw, bh, 16);
+      dCtx.roundRect(bx, by, bw, bh, 14);
       dCtx.fill();
-      dCtx.strokeStyle = '#6E5358';
-      dCtx.lineWidth = 3.5;
+      dCtx.strokeStyle = '#6A4C53';
+      dCtx.lineWidth = 3.2;
       dCtx.stroke();
 
-      dCtx.fillStyle = '#432F34';
-      dCtx.font = '600 24px "JetBrains Mono", monospace';
       dCtx.textAlign = 'center';
       dCtx.textBaseline = 'middle';
-      dCtx.fillText(label, bx + bw / 2, by + bh / 2);
+      dCtx.fillStyle = '#3B242B';
+      if (sub) {
+        dCtx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+        dCtx.fillText(title, bx + bw / 2, by + bh * 0.36);
+        dCtx.fillStyle = '#6E4C56';
+        dCtx.font = '600 18px "JetBrains Mono", monospace';
+        dCtx.fillText(sub, bx + bw / 2, by + bh * 0.70);
+      } else {
+        dCtx.font = '700 22px "JetBrains Mono", monospace';
+        dCtx.fillText(title, bx + bw / 2, by + bh / 2);
+      }
       dCtx.textAlign = 'left';
       dCtx.textBaseline = 'alphabetic';
     };
 
-    drawDiagBox(84, 216, 228, 92, 'CLIENT UI', '#F7DCE3');
-    drawDiagBox(450, 216, 228, 92, 'API GATE', '#EAECE2');
-    drawDiagBox(267, 398, 234, 96, 'CORE LOGIC', '#F6ECDA');
-    drawDiagBox(98, 588, 222, 84, 'STATE', '#F7DCE3');
-    drawDiagBox(444, 588, 222, 84, 'CACHE', '#EAECE2');
-
-    const drawArrow = (x1: number, y1: number, x2: number, y2: number) => {
-      dCtx.strokeStyle = '#6D4E56';
-      dCtx.lineWidth = 3.5;
+    const drawFlowArrow = (x1: number, y1: number, x2: number, y2: number, label?: string) => {
+      dCtx.strokeStyle = '#6A4C53';
+      dCtx.lineWidth = 3.2;
       dCtx.beginPath();
       dCtx.moveTo(x1, y1);
       dCtx.lineTo(x2, y2);
       dCtx.stroke();
+
       const ang = Math.atan2(y2 - y1, x2 - x1);
-      dCtx.fillStyle = '#6D4E56';
+      dCtx.fillStyle = '#6A4C53';
       dCtx.beginPath();
       dCtx.moveTo(x2, y2);
-      dCtx.lineTo(x2 - 14 * Math.cos(ang - 0.45), y2 - 14 * Math.sin(ang - 0.45));
-      dCtx.lineTo(x2 - 14 * Math.cos(ang + 0.45), y2 - 14 * Math.sin(ang + 0.45));
+      dCtx.lineTo(x2 - 13 * Math.cos(ang - 0.45), y2 - 13 * Math.sin(ang - 0.45));
+      dCtx.lineTo(x2 - 13 * Math.cos(ang + 0.45), y2 - 13 * Math.sin(ang + 0.45));
       dCtx.closePath();
       dCtx.fill();
+
+      if (label) {
+        dCtx.fillStyle = '#7C5460';
+        dCtx.font = '600 17px "JetBrains Mono", monospace';
+        dCtx.textAlign = 'center';
+        dCtx.fillText(label, (x1 + x2) / 2, (y1 + y2) / 2 - 10);
+        dCtx.textAlign = 'left';
+      }
     };
 
-    drawArrow(314, 262, 444, 262);
-    drawArrow(548, 310, 444, 392);
-    drawArrow(330, 496, 234, 582);
-    drawArrow(438, 496, 534, 582);
+    drawNodeBox(244, 192, 280, 68, 'Input Sorted?', null, '#F7DCE4');
+    drawFlowArrow(314, 260, 194, 332, 'YES');
+    drawFlowArrow(454, 260, 558, 332, 'NO');
 
-    dCtx.fillStyle = 'rgba(167, 179, 154, 0.30)';
-    dCtx.fillRect(62, 726, 644, 148);
-    dCtx.fillStyle = '#432F34';
+    drawNodeBox(68, 336, 246, 86, 'Binary Search', 'O(log n)', '#E8ECE0');
+    drawNodeBox(446, 336, 254, 86, 'Tree / Graph?', 'Choose Order', '#F6ECDA');
+
+    drawFlowArrow(518, 422, 412, 496, 'Level');
+    drawFlowArrow(626, 422, 618, 496, 'Deep');
+
+    drawNodeBox(278, 500, 206, 84, 'BFS', 'Queue · O(V+E)', '#F7DCE4');
+    drawNodeBox(512, 500, 202, 84, 'DFS', 'Stack · O(V+E)', '#E8ECE0');
+
+    // Mini Tree Visual on lower left beside Big-O box
+    dCtx.strokeStyle = '#7D5E66';
+    dCtx.lineWidth = 3;
+    dCtx.beginPath();
+    dCtx.moveTo(146, 466);
+    dCtx.lineTo(98, 530);
+    dCtx.moveTo(146, 466);
+    dCtx.lineTo(194, 530);
+    dCtx.stroke();
+    [
+      [146, 466, '#EFC2CE', '8'],
+      [98, 530, '#F5E7D2', '3'],
+      [194, 530, '#DDE5D5', '12']
+    ].forEach(([cx, cy, fill, txt]) => {
+      dCtx.fillStyle = fill as string;
+      dCtx.beginPath();
+      dCtx.arc(cx as number, cy as number, 22, 0, Math.PI * 2);
+      dCtx.fill();
+      dCtx.strokeStyle = '#5D444B';
+      dCtx.lineWidth = 2.8;
+      dCtx.stroke();
+      dCtx.fillStyle = '#3B242B';
+      dCtx.font = '700 18px "JetBrains Mono", monospace';
+      dCtx.textAlign = 'center';
+      dCtx.textBaseline = 'middle';
+      dCtx.fillText(txt as string, cx as number, cy as number);
+    });
+    dCtx.textAlign = 'left';
+    dCtx.textBaseline = 'alphabetic';
+
+    // Big-O Complexity Quick Reference Card
+    dCtx.fillStyle = 'rgba(227, 234, 219, 0.56)';
+    dCtx.beginPath();
+    dCtx.roundRect(56, 622, 656, 204, 14);
+    dCtx.fill();
+    dCtx.strokeStyle = 'rgba(130, 146, 118, 0.45)';
+    dCtx.lineWidth = 2.5;
+    dCtx.stroke();
+
+    dCtx.fillStyle = '#3B242B';
     dCtx.font = '700 24px "Plus Jakarta Sans", sans-serif';
-    dCtx.fillText('Key Takeaways:', 86, 770);
-    dCtx.font = '500 22px "Plus Jakarta Sans", sans-serif';
-    dCtx.fillText('• Keep state updates pure & predictable', 86, 812);
-    dCtx.fillText('• Batch spatial passes before render', 86, 848);
+    dCtx.fillText('Complexity Cheat Sheet', 82, 666);
+
+    const rowsBigO = [
+      ['HashMap Lookup', 'O(1) avg'],
+      ['Merge Sort', 'O(n log n) stable'],
+      ['Two Pointers', 'O(n) time · O(1) space']
+    ];
+    rowsBigO.forEach(([name, val], idx) => {
+      const ry = 714 + idx * 42;
+      dCtx.fillStyle = '#4B3238';
+      dCtx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+      dCtx.fillText(`• ${name}`, 84, ry);
+      dCtx.fillStyle = '#7A4C59';
+      dCtx.font = '600 21px "JetBrains Mono", monospace';
+      dCtx.fillText(val, 368, ry);
+    });
+
+    // Handwritten-style bottom reminder
+    dCtx.fillStyle = '#7D4F5C';
+    dCtx.font = 'italic 600 32px "Cormorant Garamond", Georgia, serif';
+    dCtx.fillText('★ Always trace: empty input, 1 node & cycles', 68, 896);
     dCtx.restore();
   };
 
-  // 6. Lined Study Checklist Sheet (1024x1280)
-  const [chkCanvas, ckCtx] = createCanvas(1024, 1280);
+  // 6. Compact Weekly Dev To-Do List (1280x1600)
+  const [chkCanvas, ckCtx] = createCanvas(1280, 1600);
   const drawStudyChecklist = () => {
     ckCtx.save();
-    ckCtx.scale(1024 / 768, 1280 / 960);
-    ckCtx.fillStyle = '#FDFBF6';
-    ckCtx.fillRect(0, 0, 768, 960);
+    ckCtx.scale(1280 / 768, 1600 / 960);
+    paintCottonPaperBase(ckCtx, 768, 960, '#FDFBF6', '#F6EFE4', false);
 
-    for (let ly = 168; ly < 910; ly += 62) {
-      ckCtx.strokeStyle = '#EADFD4';
+    // Subtle top-right folded corner
+    ckCtx.fillStyle = '#EADFD0';
+    ckCtx.beginPath();
+    ckCtx.moveTo(710, 4);
+    ckCtx.lineTo(764, 58);
+    ckCtx.lineTo(710, 58);
+    ckCtx.closePath();
+    ckCtx.fill();
+    ckCtx.strokeStyle = 'rgba(155, 130, 118, 0.28)';
+    ckCtx.lineWidth = 2;
+    ckCtx.stroke();
+
+    for (let ly = 192; ly < 840; ly += 70) {
+      ckCtx.strokeStyle = '#EAE0D5';
       ckCtx.lineWidth = 2.6;
       ckCtx.beginPath();
-      ckCtx.moveTo(48, ly);
-      ckCtx.lineTo(720, ly);
+      ckCtx.moveTo(46, ly);
+      ckCtx.lineTo(722, ly);
       ckCtx.stroke();
     }
-    ckCtx.strokeStyle = 'rgba(218, 150, 170, 0.56)';
+
+    // Blush vertical notebook margin rule
+    ckCtx.strokeStyle = 'rgba(214, 140, 164, 0.58)';
     ckCtx.lineWidth = 3.5;
     ckCtx.beginPath();
     ckCtx.moveTo(128, 36);
     ckCtx.lineTo(128, 924);
     ckCtx.stroke();
 
-    ckCtx.fillStyle = '#4B3238';
+    ckCtx.fillStyle = '#3F272E';
     ckCtx.font = '700 34px "Plus Jakarta Sans", sans-serif';
-    ckCtx.fillText('WEEKLY STUDY PLAN', 152, 110);
+    ckCtx.fillText('WEEKLY TO-DO', 152, 108);
+
+    ckCtx.fillStyle = '#F5D5DF';
+    ckCtx.beginPath();
+    ckCtx.roundRect(536, 74, 168, 42, 10);
+    ckCtx.fill();
+    ckCtx.fillStyle = '#6D4350';
+    ckCtx.font = '600 20px "JetBrains Mono", monospace';
+    ckCtx.fillText('DEV SPRINT', 558, 102);
 
     const tasks = [
-      { done: true, label: 'Graph Traversal & BFS' },
-      { done: true, label: 'Modular UI Components' },
-      { done: true, label: 'Color & Lighting Study' },
-      { done: false, label: 'Database Indexing Notes' },
-      { done: false, label: 'Portfolio Case Writeup' },
-      { done: false, label: 'Sketch Wireframe v3' }
+      { done: true, label: 'Java OOP & Streams' },
+      { done: true, label: 'HTML5 & CSS Grid' },
+      { done: true, label: 'Binary Tree Traversal' },
+      { done: false, label: 'SQL Joins & 3NF' },
+      { done: false, label: 'Graph BFS & Dijkstra' },
+      { done: false, label: 'REST API Unit Tests' }
     ];
     tasks.forEach((t, idx) => {
-      const ty = 214 + idx * 62;
-      ckCtx.strokeStyle = t.done ? '#93A286' : '#C98F9F';
-      ckCtx.lineWidth = 3.6;
-      ckCtx.strokeRect(72, ty - 24, 28, 28);
+      const ty = 244 + idx * 70;
+      ckCtx.strokeStyle = t.done ? '#7D926F' : '#C7899B';
+      ckCtx.lineWidth = 3.8;
+      ckCtx.beginPath();
+      ckCtx.roundRect(68, ty - 26, 30, 30, 6);
+      ckCtx.stroke();
+
       if (t.done) {
+        ckCtx.strokeStyle = '#6C845E';
         ckCtx.beginPath();
-        ckCtx.moveTo(78, ty - 10);
-        ckCtx.lineTo(85, ty);
-        ckCtx.lineTo(96, ty - 18);
+        ckCtx.moveTo(74, ty - 11);
+        ckCtx.lineTo(82, ty - 2);
+        ckCtx.lineTo(95, ty - 20);
         ckCtx.stroke();
       }
-      ckCtx.fillStyle = t.done ? '#775D63' : '#432F34';
-      ckCtx.font = '500 28px "Plus Jakarta Sans", sans-serif';
+
+      ckCtx.fillStyle = t.done ? '#7B6066' : '#3F272E';
+      ckCtx.font = t.done ? '500 28px "Plus Jakarta Sans", sans-serif' : '600 28px "Plus Jakarta Sans", sans-serif';
       ckCtx.fillText(t.label, 152, ty);
+
+      if (t.done) {
+        const tw = ckCtx.measureText(t.label).width;
+        ckCtx.strokeStyle = 'rgba(135, 110, 116, 0.55)';
+        ckCtx.lineWidth = 2.2;
+        ckCtx.beginPath();
+        ckCtx.moveTo(152, ty - 9);
+        ckCtx.lineTo(152 + tw, ty - 9);
+        ckCtx.stroke();
+      }
     });
 
-    const swatchColors = ['#E8BFC8', '#F4E5DA', '#A7B39A', '#C98F9F'];
-    swatchColors.forEach((sc, idx) => {
-      ckCtx.fillStyle = sc;
-      ckCtx.beginPath();
-      ckCtx.roundRect(156 + idx * 96, 708, 72, 72, 14);
-      ckCtx.fill();
-    });
-    ckCtx.fillStyle = '#6E555B';
-    ckCtx.font = '600 22px "JetBrains Mono", monospace';
-    ckCtx.fillText('PALETTE REF · BLUSH STUDIO', 156, 836);
+    // Goal highlight box + handwritten reminder
+    ckCtx.fillStyle = 'rgba(244, 212, 222, 0.52)';
+    ckCtx.beginPath();
+    ckCtx.roundRect(152, 694, 540, 82, 14);
+    ckCtx.fill();
+
+    ckCtx.fillStyle = '#4B2F37';
+    ckCtx.font = '600 23px "JetBrains Mono", monospace';
+    ckCtx.fillText('GOAL: 90m Deep Coding Block', 178, 744);
+
+    ckCtx.fillStyle = '#7E4D5B';
+    ckCtx.font = 'italic 600 35px "Cormorant Garamond", Georgia, serif';
+    ckCtx.fillText('review SQL indexes tonight ✿', 156, 858);
     ckCtx.restore();
   };
 
-  // 7. Three Crisp Pastel Sticky Notes (384x384)
+  // 7. Java Programming Concepts Card (1024x1024)
+  const [javaCanvas, jCtx] = createCanvas(1024, 1024);
+  const drawJavaNotes = () => {
+    paintCottonPaperBase(jCtx, 1024, 1024, '#FBF7EF', '#F3E9DB', false);
+
+    // Subtle ruled lines
+    for (let y = 210; y < 780; y += 72) {
+      jCtx.strokeStyle = '#EAE0D2';
+      jCtx.lineWidth = 2.4;
+      jCtx.beginPath();
+      jCtx.moveTo(56, y);
+      jCtx.lineTo(968, y);
+      jCtx.stroke();
+    }
+
+    // Top blush banner
+    jCtx.fillStyle = '#F2CED8';
+    jCtx.fillRect(6, 6, 1012, 134);
+
+    jCtx.fillStyle = '#3B222A';
+    jCtx.font = '700 46px "Plus Jakarta Sans", sans-serif';
+    jCtx.fillText('JAVA CONCEPTS', 64, 90);
+
+    jCtx.fillStyle = '#FFFDF9';
+    jCtx.beginPath();
+    jCtx.roundRect(770, 44, 186, 56, 14);
+    jCtx.fill();
+    jCtx.fillStyle = '#6E424F';
+    jCtx.font = '600 28px "JetBrains Mono", monospace';
+    jCtx.fillText('JDK 21', 810, 82);
+
+    const bullets = [
+      { k: 'OOP:', v: 'Encapsulation · Inheritance' },
+      { k: 'Poly:', v: 'Overload (compile) / Override' },
+      { k: 'Data:', v: 'List · Set · HashMap<K,V>' },
+      { k: 'RAM:', v: 'Stack (frames) | Heap (objs)' },
+      { k: 'Type:', v: 'Interface vs Abstract Class' }
+    ];
+    bullets.forEach((b, i) => {
+      const y = 264 + i * 96;
+      jCtx.fillStyle = '#8A485C';
+      jCtx.font = '700 32px "JetBrains Mono", monospace';
+      jCtx.fillText(b.k, 68, y);
+      jCtx.fillStyle = '#3F272E';
+      jCtx.font = '600 33px "Plus Jakarta Sans", sans-serif';
+      jCtx.fillText(b.v, 206, y);
+    });
+
+    // Mini Java Build Pipeline Diagram: .java -> javac -> Bytecode -> JVM
+    const pipe = [
+      { x: 64, label: '.java', fill: '#F7DCE4' },
+      { x: 300, label: 'javac', fill: '#F4EAD5' },
+      { x: 536, label: '.class', fill: '#E4ECDC' },
+      { x: 772, label: 'JVM', fill: '#F7DCE4' }
+    ];
+    pipe.forEach((p, i) => {
+      jCtx.fillStyle = p.fill;
+      jCtx.beginPath();
+      jCtx.roundRect(p.x, 790, 184, 84, 16);
+      jCtx.fill();
+      jCtx.strokeStyle = '#6A4C53';
+      jCtx.lineWidth = 3.6;
+      jCtx.stroke();
+
+      jCtx.fillStyle = '#3B242B';
+      jCtx.font = '600 30px "JetBrains Mono", monospace';
+      jCtx.textAlign = 'center';
+      jCtx.textBaseline = 'middle';
+      jCtx.fillText(p.label, p.x + 92, 832);
+      jCtx.textAlign = 'left';
+      jCtx.textBaseline = 'alphabetic';
+
+      if (i < pipe.length - 1) {
+        const ax1 = p.x + 190;
+        const ax2 = pipe[i + 1].x - 8;
+        jCtx.strokeStyle = '#6A4C53';
+        jCtx.lineWidth = 4;
+        jCtx.beginPath();
+        jCtx.moveTo(ax1, 832);
+        jCtx.lineTo(ax2, 832);
+        jCtx.stroke();
+        jCtx.fillStyle = '#6A4C53';
+        jCtx.beginPath();
+        jCtx.moveTo(ax2 + 4, 832);
+        jCtx.lineTo(ax2 - 12, 822);
+        jCtx.lineTo(ax2 - 12, 842);
+        jCtx.closePath();
+        jCtx.fill();
+      }
+    });
+
+    jCtx.fillStyle = '#7A4B59';
+    jCtx.font = 'italic 600 38px "Cormorant Garamond", Georgia, serif';
+    jCtx.fillText('Write once, run anywhere ✿', 68, 956);
+  };
+
+  // 8. HTML & CSS Reminders + Box Model Diagram Card (1024x960)
+  const [hcCanvas, hcCtx] = createCanvas(1024, 960);
+  const drawHtmlCssNotes = () => {
+    paintCottonPaperBase(hcCtx, 1024, 960, '#FCF9F3', '#F3EBDE', true);
+
+    hcCtx.fillStyle = '#DCE6D4';
+    hcCtx.fillRect(6, 6, 1012, 126);
+
+    hcCtx.fillStyle = '#343D31';
+    hcCtx.font = '700 44px "Plus Jakarta Sans", sans-serif';
+    hcCtx.fillText('HTML & CSS', 62, 86);
+
+    hcCtx.fillStyle = '#FFFDF9';
+    hcCtx.beginPath();
+    hcCtx.roundRect(720, 40, 240, 54, 14);
+    hcCtx.fill();
+    hcCtx.fillStyle = '#53684E';
+    hcCtx.font = '600 26px "JetBrains Mono", monospace';
+    hcCtx.fillText('UI LAYOUT', 756, 76);
+
+    hcCtx.fillStyle = '#4A3138';
+    hcCtx.font = '600 30px "JetBrains Mono", monospace';
+    hcCtx.fillText('<header> <main> <section>', 62, 206);
+    hcCtx.fillStyle = '#3B252C';
+    hcCtx.font = '600 31px "Plus Jakarta Sans", sans-serif';
+    hcCtx.fillText('Flex: justify-content · align-items', 62, 276);
+    hcCtx.fillText('Grid: grid-template-columns: 1fr 1fr', 62, 344);
+
+    // Crisp CSS Box Model Diagram
+    const boxes = [
+      { x: 112, y: 404, w: 800, h: 424, fill: '#F6E3E8', stroke: '#B98393', lbl: 'MARGIN', ly: 438 },
+      { x: 196, y: 466, w: 632, h: 312, fill: '#F7EFE1', stroke: '#BA9D79', lbl: 'BORDER', ly: 500 },
+      { x: 280, y: 526, w: 464, h: 204, fill: '#E3ECDC', stroke: '#849A7B', lbl: 'PADDING', ly: 560 },
+      { x: 368, y: 586, w: 288, h: 98, fill: '#FFFDF9', stroke: '#6E5058', lbl: 'CONTENT', ly: 642 }
+    ];
+    boxes.forEach((b, idx) => {
+      hcCtx.fillStyle = b.fill;
+      hcCtx.beginPath();
+      hcCtx.roundRect(b.x, b.y, b.w, b.h, 14);
+      hcCtx.fill();
+      hcCtx.strokeStyle = b.stroke;
+      hcCtx.lineWidth = 3.5;
+      hcCtx.stroke();
+
+      hcCtx.fillStyle = idx === 3 ? '#3B242B' : '#584047';
+      hcCtx.font = idx === 3 ? '700 30px "JetBrains Mono", monospace' : '600 24px "JetBrains Mono", monospace';
+      hcCtx.textAlign = 'center';
+      hcCtx.fillText(b.lbl, 512, b.ly);
+      hcCtx.textAlign = 'left';
+    });
+
+    hcCtx.fillStyle = '#734B57';
+    hcCtx.font = 'italic 600 36px "Cormorant Garamond", Georgia, serif';
+    hcCtx.fillText('box-sizing: border-box always!', 64, 902);
+  };
+
+  // 9. DBMS & SQL Concepts Card (1024x960)
+  const [sqlCanvas, sqCtx] = createCanvas(1024, 960);
+  const drawSqlNotes = () => {
+    paintCottonPaperBase(sqCtx, 1024, 960, '#FCF6F7', '#F4E8EC', false);
+    paintPinhole(sqCtx, 512, 42);
+
+    // Top dusty rose accent line
+    sqCtx.fillStyle = '#E4B8C6';
+    sqCtx.fillRect(6, 6, 1012, 124);
+
+    sqCtx.fillStyle = '#3B222A';
+    sqCtx.font = '700 44px "Plus Jakarta Sans", sans-serif';
+    sqCtx.fillText('DBMS & SQL', 62, 86);
+
+    sqCtx.fillStyle = '#FFFDF9';
+    sqCtx.beginPath();
+    sqCtx.roundRect(712, 38, 250, 54, 14);
+    sqCtx.fill();
+    sqCtx.fillStyle = '#734654';
+    sqCtx.font = '600 26px "JetBrains Mono", monospace';
+    sqCtx.fillText('RELATIONAL', 750, 74);
+
+    // SQL snippet box
+    sqCtx.fillStyle = '#FFFDF9';
+    sqCtx.beginPath();
+    sqCtx.roundRect(58, 174, 908, 134, 16);
+    sqCtx.fill();
+    sqCtx.strokeStyle = '#D2A6B3';
+    sqCtx.lineWidth = 3;
+    sqCtx.stroke();
+
+    sqCtx.fillStyle = '#8E3E58';
+    sqCtx.font = '600 29px "JetBrains Mono", monospace';
+    sqCtx.fillText('SELECT u.name, COUNT(o.id)', 84, 228);
+    sqCtx.fillStyle = '#3E282F';
+    sqCtx.fillText('FROM users u LEFT JOIN orders o;', 84, 276);
+
+    // ACID & Normalization
+    const lines = [
+      { k: 'ACID:', v: 'Atomicity · Consistency · Isolation · Dur.' },
+      { k: 'Norm:', v: '1NF (atomic) → 2NF → 3NF (no trans.)' },
+      { k: 'Index:', v: 'B-Tree speeds WHERE & JOIN lookups' }
+    ];
+    lines.forEach((l, i) => {
+      const y = 382 + i * 82;
+      sqCtx.fillStyle = '#854458';
+      sqCtx.font = '700 30px "JetBrains Mono", monospace';
+      sqCtx.fillText(l.k, 62, y);
+      sqCtx.fillStyle = '#3F272E';
+      sqCtx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+      sqCtx.fillText(l.v, 198, y);
+    });
+
+    // Mini 1:N ER Diagram
+    const drawEntity = (ex: number, title: string, keyText: string, fill: string) => {
+      sqCtx.fillStyle = fill;
+      sqCtx.beginPath();
+      sqCtx.roundRect(ex, 640, 326, 152, 16);
+      sqCtx.fill();
+      sqCtx.strokeStyle = '#6C4C55';
+      sqCtx.lineWidth = 3.5;
+      sqCtx.stroke();
+
+      sqCtx.beginPath();
+      sqCtx.moveTo(ex, 704);
+      sqCtx.lineTo(ex + 326, 704);
+      sqCtx.stroke();
+
+      sqCtx.textAlign = 'center';
+      sqCtx.fillStyle = '#3B222A';
+      sqCtx.font = '700 30px "Plus Jakarta Sans", sans-serif';
+      sqCtx.fillText(title, ex + 163, 682);
+      sqCtx.fillStyle = '#6A4752';
+      sqCtx.font = '600 26px "JetBrains Mono", monospace';
+      sqCtx.fillText(keyText, ex + 163, 758);
+      sqCtx.textAlign = 'left';
+    };
+
+    drawEntity(78, 'USERS', 'PK: user_id', '#F6DCE4');
+    drawEntity(620, 'ORDERS', 'FK: user_id', '#EAECE0');
+
+    sqCtx.strokeStyle = '#6C4C55';
+    sqCtx.lineWidth = 4;
+    sqCtx.beginPath();
+    sqCtx.moveTo(404, 716);
+    sqCtx.lineTo(620, 716);
+    sqCtx.stroke();
+
+    sqCtx.fillStyle = '#FFFDF9';
+    sqCtx.beginPath();
+    sqCtx.roundRect(458, 690, 108, 52, 12);
+    sqCtx.fill();
+    sqCtx.stroke();
+    sqCtx.fillStyle = '#734654';
+    sqCtx.font = '700 28px "JetBrains Mono", monospace';
+    sqCtx.textAlign = 'center';
+    sqCtx.fillText('1 : N', 512, 726);
+    sqCtx.textAlign = 'left';
+
+    sqCtx.fillStyle = '#7D4E5C';
+    sqCtx.font = 'italic 600 36px "Cormorant Garamond", Georgia, serif';
+    sqCtx.fillText('Avoid SELECT * in production queries', 62, 888);
+  };
+
+  // 10. Three Crisp Pastel Sticky Notes (512x512) with handwritten-style reminders
   const stickySpecs = [
-    { bgTop: '#F7DAE2', bgBot: '#EFC6D2', l1: 'Algo Review', l2: '4:00 PM @ Desk', acc: '#C98F9F' },
-    { bgTop: '#FAF0D6', bgBot: '#F4E4BE', l1: '8px Spacing', l2: 'Clean Hierarchy', acc: '#C5A47E' },
-    { bgTop: '#E1E9D9', bgBot: '#CFDACA', l1: 'Keep Learning', l2: 'Ship Daily ✓', acc: '#8EA181' }
+    { bgTop: '#F7DAE2', bgBot: '#EFC6D2', l1: 'Keep coding,', l2: 'stay curious ✿', tag: 'REMINDER', acc: '#C98598' },
+    { bgTop: '#FAF0D6', bgBot: '#F3E2BA', l1: 'Small commits', l2: 'add up fast →', tag: 'GIT TIP', acc: '#C29D72' },
+    { bgTop: '#E2EAD9', bgBot: '#CFDACA', l1: 'Debug calmly,', l2: 'test edge cases ✓', tag: 'DEV NOTE', acc: '#7F9673' }
   ];
-  const stickyCanvases = stickySpecs.map(() => createCanvas(384, 384));
+  const stickyCanvases = stickySpecs.map(() => createCanvas(512, 512));
   const drawStickyNotes = () => {
     stickySpecs.forEach((sp, i) => {
       const [, nCtx] = stickyCanvases[i];
-      const ng = nCtx.createLinearGradient(0, 0, 0, 384);
+      const ng = nCtx.createLinearGradient(0, 0, 0, 512);
       ng.addColorStop(0, sp.bgTop);
       ng.addColorStop(1, sp.bgBot);
       nCtx.fillStyle = ng;
-      nCtx.fillRect(0, 0, 384, 384);
+      nCtx.fillRect(0, 0, 512, 512);
 
-      nCtx.fillStyle = 'rgba(255,255,255,0.24)';
-      nCtx.fillRect(0, 0, 384, 52);
+      // Tactile paper fibers
+      for (let f = 0; f < 1400; f++) {
+        const fx = (f * 139) % 512;
+        const fy = (f * 263) % 512;
+        nCtx.fillStyle = f % 2 === 0 ? 'rgba(255,255,255,0.20)' : 'rgba(130,105,98,0.045)';
+        nCtx.fillRect(fx, fy, 2, 1);
+      }
+
+      // Top adhesive strip & faint pinhole
+      nCtx.fillStyle = 'rgba(255,255,255,0.28)';
+      nCtx.fillRect(0, 0, 512, 68);
+
+      // Subtle paper border
+      nCtx.strokeStyle = 'rgba(145, 118, 108, 0.24)';
+      nCtx.lineWidth = 4;
+      nCtx.strokeRect(2, 2, 508, 508);
 
       nCtx.fillStyle = sp.acc;
-      nCtx.fillRect(42, 108, 102, 9);
+      nCtx.fillRect(52, 128, 116, 10);
 
-      nCtx.fillStyle = '#4B373C';
-      nCtx.font = '700 38px "Plus Jakarta Sans", sans-serif';
-      nCtx.fillText(sp.l1, 42, 192);
-      nCtx.font = '500 33px "Plus Jakarta Sans", sans-serif';
-      nCtx.fillText(sp.l2, 42, 254);
+      nCtx.fillStyle = '#75535C';
+      nCtx.font = '600 24px "JetBrains Mono", monospace';
+      nCtx.fillText(sp.tag, 52, 186);
+
+      nCtx.fillStyle = '#3F282E';
+      nCtx.font = 'italic 700 60px "Cormorant Garamond", Georgia, serif';
+      nCtx.fillText(sp.l1, 52, 294);
+      nCtx.font = 'italic 600 54px "Cormorant Garamond", Georgia, serif';
+      nCtx.fillText(sp.l2, 52, 378);
     });
   };
 
-  // 8. Three Crisp Polaroid / Reference Photo Cards (384x480)
-  const photoCanvases = [createCanvas(384, 480), createCanvas(384, 480), createCanvas(384, 480)];
+  // 11. Three Crisp Polaroid / Reference Photo Cards (512x640)
+  const photoCanvases = [createCanvas(512, 640), createCanvas(512, 640), createCanvas(512, 640)];
   const drawPhotoCards = () => {
     const paintCard = (idx: number, caption: string, paintScene: (ctx: CanvasRenderingContext2D) => void) => {
       const [, pCtx2] = photoCanvases[idx];
-      pCtx2.fillStyle = '#FCF9F3';
-      pCtx2.fillRect(0, 0, 384, 480);
+      paintCottonPaperBase(pCtx2, 512, 640, '#FCF9F3', '#F5EDE1', false);
 
       pCtx2.save();
+      pCtx2.scale(512 / 384, 640 / 480);
       pCtx2.beginPath();
       pCtx2.rect(26, 28, 332, 336);
       pCtx2.clip();
       paintScene(pCtx2);
       pCtx2.restore();
 
-      pCtx2.strokeStyle = 'rgba(130, 105, 98, 0.22)';
+      pCtx2.save();
+      pCtx2.scale(512 / 384, 640 / 480);
+      pCtx2.strokeStyle = 'rgba(130, 105, 98, 0.28)';
       pCtx2.lineWidth = 2.5;
       pCtx2.strokeRect(26, 28, 332, 336);
 
-      pCtx2.fillStyle = '#6A5056';
+      pCtx2.fillStyle = '#5D444A';
       pCtx2.textAlign = 'center';
       pCtx2.font = 'italic 600 34px "Cormorant Garamond", Georgia, serif';
       pCtx2.fillText(caption, 192, 430);
+      pCtx2.restore();
     };
 
     paintCard(0, 'golden hour', (ctx2) => {
@@ -2940,36 +3482,45 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
       });
     });
 
-    paintCard(2, 'spring notes', (ctx2) => {
+    paintCard(2, 'build & learn', (ctx2) => {
       const grad = ctx2.createLinearGradient(26, 28, 358, 364);
-      grad.addColorStop(0, '#DCE4E8');
-      grad.addColorStop(1, '#F3DCE2');
+      grad.addColorStop(0, '#F5E7EC');
+      grad.addColorStop(1, '#EADCCE');
       ctx2.fillStyle = grad;
       ctx2.fillRect(26, 28, 332, 336);
 
-      ctx2.strokeStyle = '#73575A';
-      ctx2.lineWidth = 5.5;
+      // Minimal code window illustration on miniature desk screen
+      ctx2.fillStyle = '#FAF5F0';
       ctx2.beginPath();
-      ctx2.moveTo(26, 272);
-      ctx2.quadraticCurveTo(158, 218, 312, 108);
+      ctx2.roundRect(66, 98, 252, 168, 16);
+      ctx2.fill();
+      ctx2.strokeStyle = '#6A4C53';
+      ctx2.lineWidth = 4;
       ctx2.stroke();
 
+      ctx2.fillStyle = '#E8BFC9';
+      ctx2.fillRect(68, 100, 248, 34);
+
+      // Cute miniature code lines
       [
-        [124, 222],
-        [186, 192],
-        [246, 148],
-        [288, 116],
-        [212, 220]
-      ].forEach(([bx, by]) => {
-        ctx2.fillStyle = '#F7C9D6';
+        [92, 164, 108, '#B87287'],
+        [114, 194, 154, '#7D9272'],
+        [114, 224, 126, '#8A6B74']
+      ].forEach(([cx, cy, cw, col]) => {
+        ctx2.fillStyle = col as string;
         ctx2.beginPath();
-        ctx2.arc(bx, by, 19, 0, Math.PI * 2);
-        ctx2.fill();
-        ctx2.fillStyle = '#C98F9F';
-        ctx2.beginPath();
-        ctx2.arc(bx, by, 6, 0, Math.PI * 2);
+        ctx2.roundRect(cx as number, cy as number, cw as number, 12, 6);
         ctx2.fill();
       });
+
+      // Tiny coffee cup next to screen
+      ctx2.fillStyle = '#FFFDF9';
+      ctx2.beginPath();
+      ctx2.roundRect(242, 238, 66, 66, 12);
+      ctx2.fill();
+      ctx2.strokeStyle = '#6A4C53';
+      ctx2.lineWidth = 3.5;
+      ctx2.stroke();
     });
   };
 
@@ -2977,6 +3528,9 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
   drawCreativeArtwork();
   drawStudyDiagram();
   drawStudyChecklist();
+  drawJavaNotes();
+  drawHtmlCssNotes();
+  drawSqlNotes();
   drawStickyNotes();
   drawPhotoCards();
 
@@ -3000,6 +3554,26 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     anisotropy,
     wrap: THREE.ClampToEdgeWrapping
   });
+  const javaNotesMap = finalizeTexture(javaCanvas, {
+    colorSpace: THREE.SRGBColorSpace,
+    anisotropy,
+    wrap: THREE.ClampToEdgeWrapping
+  });
+  const htmlCssNotesMap = finalizeTexture(hcCanvas, {
+    colorSpace: THREE.SRGBColorSpace,
+    anisotropy,
+    wrap: THREE.ClampToEdgeWrapping
+  });
+  const sqlNotesMap = finalizeTexture(sqlCanvas, {
+    colorSpace: THREE.SRGBColorSpace,
+    anisotropy,
+    wrap: THREE.ClampToEdgeWrapping
+  });
+  const washiTapeMap = finalizeTexture(washiCanvas, {
+    colorSpace: THREE.SRGBColorSpace,
+    anisotropy,
+    wrap: THREE.ClampToEdgeWrapping
+  });
   const stickyNotes: [THREE.Texture, THREE.Texture, THREE.Texture] = [
     finalizeTexture(stickyCanvases[0][0], { colorSpace: THREE.SRGBColorSpace, anisotropy, wrap: THREE.ClampToEdgeWrapping }),
     finalizeTexture(stickyCanvases[1][0], { colorSpace: THREE.SRGBColorSpace, anisotropy, wrap: THREE.ClampToEdgeWrapping }),
@@ -3016,12 +3590,18 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     drawCreativeArtwork();
     drawStudyDiagram();
     drawStudyChecklist();
+    drawJavaNotes();
+    drawHtmlCssNotes();
+    drawSqlNotes();
     drawStickyNotes();
     drawPhotoCards();
     motivationalPrintMap.needsUpdate = true;
     creativeArtworkMap.needsUpdate = true;
     studyDiagramMap.needsUpdate = true;
     studyChecklistMap.needsUpdate = true;
+    javaNotesMap.needsUpdate = true;
+    htmlCssNotesMap.needsUpdate = true;
+    sqlNotesMap.needsUpdate = true;
     stickyNotes.forEach((t) => {
       t.needsUpdate = true;
     });
@@ -3039,7 +3619,15 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
       anisotropy,
       wrap: THREE.ClampToEdgeWrapping
     }),
-    pegboardBumpMap: finalizeTexture(pegBumpCanvas, {
+    pegboardBumpMap: finalizeTexture(pegHeightCanvas, {
+      anisotropy,
+      wrap: THREE.ClampToEdgeWrapping
+    }),
+    pegboardNormalMap: finalizeTexture(pegNormalCanvas, {
+      anisotropy,
+      wrap: THREE.ClampToEdgeWrapping
+    }),
+    pegboardRoughnessMap: finalizeTexture(pegRoughCanvas, {
       anisotropy,
       wrap: THREE.ClampToEdgeWrapping
     }),
@@ -3047,6 +3635,10 @@ export function createFrontWallStudyTextures(anisotropy: number): FrontWallStudy
     creativeArtworkMap,
     studyDiagramMap,
     studyChecklistMap,
+    javaNotesMap,
+    htmlCssNotesMap,
+    sqlNotesMap,
+    washiTapeMap,
     bookClothBumpMap: finalizeTexture(clothCanvas, {
       repeatX: 2,
       repeatY: 2,
@@ -3436,6 +4028,394 @@ export function createPbrStudioSurfaceTextures(anisotropy: number): PbrStudioSur
     woodyBarkNormalMap: finalizeTexture(barkNormCanvas, { repeatX: 1, repeatY: 4, anisotropy })
   };
 }
+
+export interface LibraryBookshelfTextures {
+  verticalWoodMap: THREE.Texture;
+  verticalWoodNormalMap: THREE.Texture;
+  verticalWoodRoughnessMap: THREE.Texture;
+  backPanelMap: THREE.Texture;
+  backPanelNormalMap: THREE.Texture;
+  backPanelRoughnessMap: THREE.Texture;
+  spineAtlasMap: THREE.Texture;
+  coverAtlasMap: THREE.Texture;
+  redrawTypography: () => void;
+}
+
+/**
+ * Generates high-resolution textures for the traditional right-wall library bookshelf:
+ * - Vertical-grain natural light wood for tall side stiles & pilasters
+ * - Beaded/V-groove wood back panel with subtle bay ambient occlusion
+ * - 2048x1536 24-volume cloth book spine atlas with crisp typography & motifs
+ * - 1536x1280 6-volume hardcover top-cover atlas for horizontal book stacks
+ */
+export function createLibraryBookshelfTextures(anisotropy: number): LibraryBookshelfTextures {
+  // 1. Vertical-grain light natural birch/oak (512x1024)
+  const vw = 512;
+  const vh = 1024;
+  const [vColC, vCCtx] = createCanvas(vw, vh);
+  const [vHeiC, vHCtx] = createCanvas(vw, vh);
+  const [vRghC, vRCtx] = createCanvas(vw, vh);
+
+  vCCtx.fillStyle = '#EADACA';
+  vCCtx.fillRect(0, 0, vw, vh);
+  vHCtx.fillStyle = '#848484';
+  vHCtx.fillRect(0, 0, vw, vh);
+  vRCtx.fillStyle = '#7A7A7A';
+  vRCtx.fillRect(0, 0, vw, vh);
+
+  for (let x = 0; x < vw; x++) {
+    const u = x / vw;
+    const wave = Math.sin(u * Math.PI * 12) * 3.6 + Math.cos(u * Math.PI * 36) * 1.8;
+    const tone = ((x * 17) % 11) - 5 + Math.round(wave * 0.7);
+    vCCtx.fillStyle = `rgb(${234 + tone}, ${217 + tone}, ${201 + tone})`;
+    vCCtx.fillRect(x, 0, 1, vh);
+    const hv = 128 + ((x * 11) % 10) + Math.round(wave * 1.8);
+    vHCtx.fillStyle = `rgb(${hv},${hv},${hv})`;
+    vHCtx.fillRect(x, 0, 1, vh);
+    const rv = 114 + Math.round(wave * 2.0) + ((x * 7) % 10);
+    vRCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+    vRCtx.fillRect(x, 0, 1, vh);
+  }
+  for (let i = 0; i < 150; i++) {
+    const sx = (i * 29) % vw;
+    const sy = (i * 113) % (vh - 180);
+    const len = 90 + ((i * 41) % 180);
+    const dx = ((i % 5) - 2) * 2.8;
+    vCCtx.strokeStyle = i % 3 === 0 ? 'rgba(192, 162, 136, 0.22)' : 'rgba(249, 240, 230, 0.26)';
+    vCCtx.lineWidth = i % 4 === 0 ? 1.4 : 0.9;
+    vCCtx.beginPath();
+    vCCtx.moveTo(sx, sy);
+    vCCtx.bezierCurveTo(sx + dx, sy + len * 0.35, sx - dx * 0.6, sy + len * 0.7, sx, sy + len);
+    vCCtx.stroke();
+
+    vHCtx.strokeStyle = i % 2 === 0 ? 'rgba(106, 106, 106, 0.24)' : 'rgba(154, 154, 154, 0.18)';
+    vHCtx.lineWidth = 1;
+    vHCtx.beginPath();
+    vHCtx.moveTo(sx, sy);
+    vHCtx.bezierCurveTo(sx + dx, sy + len * 0.35, sx - dx * 0.6, sy + len * 0.7, sx, sy + len);
+    vHCtx.stroke();
+  }
+  const vNormC = heightCanvasToNormalCanvas(vHeiC, 1.8, true);
+
+  // 2. Traditional V-groove plank back panel (1024x1024) with subtle interior bay AO
+  const bw = 1024;
+  const bh = 1024;
+  const [bColC, bCCtx] = createCanvas(bw, bh);
+  const [bHeiC, bHCtx] = createCanvas(bw, bh);
+  const [bRghC, bRCtx] = createCanvas(bw, bh);
+
+  bCCtx.fillStyle = '#E5D3C2';
+  bCCtx.fillRect(0, 0, bw, bh);
+  bHCtx.fillStyle = '#888888';
+  bHCtx.fillRect(0, 0, bw, bh);
+  bRCtx.fillStyle = '#888888';
+  bRCtx.fillRect(0, 0, bw, bh);
+
+  const plankCount = 10;
+  const plankW = bw / plankCount;
+  for (let p = 0; p < plankCount; p++) {
+    const px = Math.round(p * plankW);
+    const pw = Math.round((p + 1) * plankW) - px;
+    const shift = ((p * 7) % 9) - 4;
+    bCCtx.fillStyle = `rgb(${229 + shift}, ${211 + shift}, ${194 + shift})`;
+    bCCtx.fillRect(px, 0, pw, bh);
+
+    // Fine vertical grain per plank
+    for (let gx = 0; gx < pw; gx += 2) {
+      const wave = Math.sin((gx / pw) * Math.PI * 5 + p) * 2.5;
+      const t = ((gx * 13 + p * 17) % 8) - 4 + Math.round(wave);
+      bCCtx.fillStyle = `rgb(${227 + shift + t}, ${209 + shift + t}, ${192 + shift + t})`;
+      bCCtx.fillRect(px + gx, 0, 2, bh);
+    }
+
+    // Subtle V-groove chamfer at plank boundary
+    if (p > 0) {
+      const grooveGrad = bCCtx.createLinearGradient(px - 4, 0, px + 4, 0);
+      grooveGrad.addColorStop(0, 'rgba(130, 102, 82, 0)');
+      grooveGrad.addColorStop(0.5, 'rgba(122, 95, 76, 0.34)');
+      grooveGrad.addColorStop(1, 'rgba(130, 102, 82, 0)');
+      bCCtx.fillStyle = grooveGrad;
+      bCCtx.fillRect(px - 4, 0, 8, bh);
+
+      bHCtx.fillStyle = '#404040';
+      bHCtx.fillRect(px - 2, 0, 4, bh);
+      bRCtx.fillStyle = '#B8B8B8';
+      bRCtx.fillRect(px - 2, 0, 4, bh);
+    }
+  }
+
+  // Soft interior shelf-bay AO shading (top shadow beneath each shelf + bottom corner contact)
+  const backBottomY = BOOKSHELF_DIMS.plinthHeight;
+  const backTotalH = BOOKSHELF_DIMS.corniceBottomY - backBottomY;
+  LIBRARY_SHELF_BAYS.forEach((bay) => {
+    const bayTopNorm = 1 - (bay.shelfTopY + bay.clearHeight - backBottomY) / backTotalH;
+    const bayBotNorm = 1 - (bay.shelfTopY - backBottomY) / backTotalH;
+    const topPx = Math.max(0, Math.round(bayTopNorm * bh));
+    const botPx = Math.min(bh, Math.round(bayBotNorm * bh));
+    const topAO = bCCtx.createLinearGradient(0, topPx, 0, topPx + 66);
+    topAO.addColorStop(0, 'rgba(92, 66, 54, 0.24)');
+    topAO.addColorStop(1, 'rgba(92, 66, 54, 0)');
+    bCCtx.fillStyle = topAO;
+    bCCtx.fillRect(0, topPx, bw, 66);
+
+    const botAO = bCCtx.createLinearGradient(0, botPx - 28, 0, botPx);
+    botAO.addColorStop(0, 'rgba(92, 66, 54, 0)');
+    botAO.addColorStop(1, 'rgba(92, 66, 54, 0.14)');
+    bCCtx.fillStyle = botAO;
+    bCCtx.fillRect(0, botPx - 28, bw, 28);
+  });
+
+  // Side stile corner AO vignette on back panel
+  const leftEdgeAO = bCCtx.createLinearGradient(0, 0, 42, 0);
+  leftEdgeAO.addColorStop(0, 'rgba(92, 66, 54, 0.22)');
+  leftEdgeAO.addColorStop(1, 'rgba(92, 66, 54, 0)');
+  bCCtx.fillStyle = leftEdgeAO;
+  bCCtx.fillRect(0, 0, 42, bh);
+
+  const rightEdgeAO = bCCtx.createLinearGradient(bw - 42, 0, bw, 0);
+  rightEdgeAO.addColorStop(0, 'rgba(92, 66, 54, 0)');
+  rightEdgeAO.addColorStop(1, 'rgba(92, 66, 54, 0.22)');
+  bCCtx.fillStyle = rightEdgeAO;
+  bCCtx.fillRect(bw - 42, 0, 42, bh);
+
+  const bNormC = heightCanvasToNormalCanvas(bHeiC, 2.1, false);
+
+  // 3. 24-Book Crisp Spine Atlas (2048x1536, 2x12 grid of 1024x128 cells)
+  const spineW = SPINE_ATLAS_GRID.cols * SPINE_ATLAS_GRID.cellWidth;
+  const spineH = SPINE_ATLAS_GRID.rows * SPINE_ATLAS_GRID.cellHeight;
+  const [spineCanvas, sCtx] = createCanvas(spineW, spineH);
+
+  // 4. 6-Volume Hardcover Top-Cover Atlas (1536x1280, 3x2 grid of 512x640 cells)
+  const covW = COVER_ATLAS_GRID.cols * COVER_ATLAS_GRID.cellWidth;
+  const covH = COVER_ATLAS_GRID.rows * COVER_ATLAS_GRID.cellHeight;
+  const [coverCanvas, covCtx] = createCanvas(covW, covH);
+
+  const drawBookAtlases = () => {
+    sCtx.clearRect(0, 0, spineW, spineH);
+    LIBRARY_BOOK_SPINES.forEach((sp, idx) => {
+      const col = idx % SPINE_ATLAS_GRID.cols;
+      const row = Math.floor(idx / SPINE_ATLAS_GRID.cols);
+      const cx = col * SPINE_ATLAS_GRID.cellWidth;
+      const cy = row * SPINE_ATLAS_GRID.cellHeight;
+      const cw = SPINE_ATLAS_GRID.cellWidth;
+      const ch = SPINE_ATLAS_GRID.cellHeight;
+
+      sCtx.save();
+      sCtx.translate(cx, cy);
+
+      // Cylindrical spine shading across height (ch) so rounded spine looks sculpted
+      const grad = sCtx.createLinearGradient(0, 0, 0, ch);
+      grad.addColorStop(0, sp.clothShadeHex);
+      grad.addColorStop(0.24, sp.clothHex);
+      grad.addColorStop(0.55, sp.clothHex);
+      grad.addColorStop(1, sp.clothShadeHex);
+      sCtx.fillStyle = grad;
+      sCtx.fillRect(0, 0, cw, ch);
+
+      // Subtle cloth weave
+      for (let y = 0; y < ch; y += 3) {
+        sCtx.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.025)';
+        sCtx.fillRect(0, y, cw, 1);
+      }
+
+      // Soft studio highlight strip on spine crown
+      sCtx.fillStyle = 'rgba(255, 250, 245, 0.08)';
+      sCtx.fillRect(0, 18, cw, 18);
+
+      // Head & tail subtle foil/ink decorative detailing based on spine style
+      if (sp.style === 'classicBands') {
+        sCtx.fillStyle = sp.accentHex;
+        sCtx.fillRect(46, 10, 7, ch - 20);
+        sCtx.fillRect(60, 10, 3, ch - 20);
+        sCtx.fillRect(cw - 63, 10, 3, ch - 20);
+        sCtx.fillRect(cw - 53, 10, 7, ch - 20);
+        sCtx.fillRect(174, 14, 4, ch - 28);
+        sCtx.fillRect(cw - 178, 14, 4, ch - 28);
+      } else if (sp.style === 'minimalModern') {
+        sCtx.fillStyle = sp.accentHex;
+        sCtx.fillRect(cw - 134, 0, 134, ch);
+        sCtx.fillRect(42, 18, 9, ch - 36);
+      } else if (sp.style === 'editorialSerif') {
+        sCtx.strokeStyle = sp.accentHex;
+        sCtx.lineWidth = 3;
+        sCtx.strokeRect(36, 12, cw - 72, ch - 24);
+      } else {
+        // monographRule
+        sCtx.fillStyle = sp.accentHex;
+        sCtx.fillRect(48, ch * 0.5 - 2.5, 84, 5);
+        sCtx.fillRect(cw - 166, ch * 0.5 - 2.5, 114, 5);
+      }
+
+      // Crisp Spine Title (centered along spine length, readable upright & horizontal)
+      sCtx.fillStyle = sp.inkHex;
+      sCtx.textBaseline = 'middle';
+      sCtx.textAlign = 'center';
+      if (sp.style === 'minimalModern') {
+        sCtx.font = '700 46px "Plus Jakarta Sans", sans-serif';
+        sCtx.fillText(sp.title, cw * 0.44, ch * 0.50);
+      } else {
+        sCtx.font = '700 54px "Cormorant Garamond", Georgia, serif';
+        sCtx.fillText(sp.title, cw * 0.48, ch * 0.49);
+      }
+
+      // Author surname & publisher/edition badge near base (right side of horizontal cell)
+      if (sp.style === 'minimalModern') {
+        sCtx.fillStyle = sp.inkHex === '#FAF6EE' || sp.inkHex === '#FAF0E6' ? '#3B232B' : '#FAF5EE';
+        sCtx.font = '700 26px "JetBrains Mono", monospace';
+        sCtx.fillText(sp.editionMark, cw - 67, ch * 0.50);
+      } else {
+        sCtx.fillStyle = sp.accentHex;
+        sCtx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+        sCtx.textAlign = 'right';
+        sCtx.fillText(sp.author, cw - 76, ch * 0.49);
+
+        // Minimal circular publisher emblem at left (head of spine)
+        sCtx.strokeStyle = sp.accentHex;
+        sCtx.lineWidth = 2.6;
+        sCtx.beginPath();
+        sCtx.arc(118, ch * 0.5, 18, 0, Math.PI * 2);
+        sCtx.stroke();
+        sCtx.fillStyle = sp.accentHex;
+        sCtx.font = '700 14px "JetBrains Mono", monospace';
+        sCtx.textAlign = 'center';
+        sCtx.fillText(sp.editionMark, 118, ch * 0.5 + 1);
+      }
+
+      sCtx.restore();
+    });
+
+    covCtx.clearRect(0, 0, covW, covH);
+    LIBRARY_COVER_SPECS.forEach((cv, idx) => {
+      const col = idx % COVER_ATLAS_GRID.cols;
+      const row = Math.floor(idx / COVER_ATLAS_GRID.cols);
+      const x0 = col * COVER_ATLAS_GRID.cellWidth;
+      const y0 = row * COVER_ATLAS_GRID.cellHeight;
+      const w = COVER_ATLAS_GRID.cellWidth;
+      const h = COVER_ATLAS_GRID.cellHeight;
+
+      covCtx.save();
+      covCtx.translate(x0, y0);
+
+      const g = covCtx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, cv.clothHex);
+      g.addColorStop(1, cv.clothShadeHex);
+      covCtx.fillStyle = g;
+      covCtx.fillRect(0, 0, w, h);
+
+      // Tactile bookcloth grain
+      for (let y = 0; y < h; y += 3) {
+        covCtx.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.025)';
+        covCtx.fillRect(0, y, w, 1);
+      }
+
+      // Left spine hinge crease
+      covCtx.fillStyle = 'rgba(32, 18, 24, 0.16)';
+      covCtx.fillRect(34, 0, 5, h);
+      covCtx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+      covCtx.fillRect(39, 0, 2, h);
+
+      // Double editorial foil frame
+      covCtx.strokeStyle = cv.accentHex;
+      covCtx.lineWidth = 3;
+      covCtx.strokeRect(66, 48, w - 104, h - 96);
+      covCtx.lineWidth = 1.4;
+      covCtx.strokeRect(78, 60, w - 128, h - 120);
+
+      // Minimal geometric crest
+      const midX = 66 + (w - 104) * 0.5;
+      covCtx.strokeStyle = cv.accentHex;
+      covCtx.lineWidth = 2.4;
+      covCtx.beginPath();
+      covCtx.arc(midX, 165, 22, 0, Math.PI * 2);
+      covCtx.stroke();
+      covCtx.beginPath();
+      covCtx.moveTo(midX - 42, 165);
+      covCtx.lineTo(midX - 28, 165);
+      covCtx.moveTo(midX + 28, 165);
+      covCtx.lineTo(midX + 42, 165);
+      covCtx.stroke();
+      covCtx.fillStyle = cv.accentHex;
+      covCtx.beginPath();
+      covCtx.arc(midX, 165, 5, 0, Math.PI * 2);
+      covCtx.fill();
+
+      // Cover title & subtitle
+      covCtx.fillStyle = cv.inkHex;
+      covCtx.textAlign = 'center';
+      covCtx.font = '600 44px "Cormorant Garamond", Georgia, serif';
+      covCtx.fillText(cv.titleLine1, midX, 278);
+      covCtx.fillText(cv.titleLine2, midX, 332);
+
+      covCtx.fillStyle = cv.accentHex;
+      covCtx.fillRect(midX - 75, 366, 150, 2.5);
+
+      covCtx.fillStyle = cv.inkHex;
+      covCtx.globalAlpha = 0.86;
+      covCtx.font = '600 15px "Plus Jakarta Sans", sans-serif';
+      covCtx.fillText(cv.subtitle, midX, 412);
+      covCtx.globalAlpha = 1.0;
+
+      covCtx.fillStyle = cv.accentHex;
+      covCtx.font = '600 13px "JetBrains Mono", monospace';
+      covCtx.fillText('ARCHIVE EDITION', midX, 514);
+
+      covCtx.restore();
+    });
+  };
+
+  drawBookAtlases();
+
+  const verticalWoodMap = finalizeTexture(vColC, {
+    colorSpace: THREE.SRGBColorSpace,
+    repeatX: 1,
+    repeatY: 1,
+    anisotropy
+  });
+  const verticalWoodNormalMap = finalizeTexture(vNormC, { repeatX: 1, repeatY: 1, anisotropy });
+  const verticalWoodRoughnessMap = finalizeTexture(vRghC, { repeatX: 1, repeatY: 1, anisotropy });
+
+  const backPanelMap = finalizeTexture(bColC, {
+    colorSpace: THREE.SRGBColorSpace,
+    wrap: THREE.ClampToEdgeWrapping,
+    anisotropy
+  });
+  const backPanelNormalMap = finalizeTexture(bNormC, {
+    wrap: THREE.ClampToEdgeWrapping,
+    anisotropy
+  });
+  const backPanelRoughnessMap = finalizeTexture(bRghC, {
+    wrap: THREE.ClampToEdgeWrapping,
+    anisotropy
+  });
+
+  const spineAtlasMap = finalizeTexture(spineCanvas, {
+    colorSpace: THREE.SRGBColorSpace,
+    wrap: THREE.ClampToEdgeWrapping,
+    anisotropy
+  });
+  const coverAtlasMap = finalizeTexture(coverCanvas, {
+    colorSpace: THREE.SRGBColorSpace,
+    wrap: THREE.ClampToEdgeWrapping,
+    anisotropy
+  });
+
+  return {
+    verticalWoodMap,
+    verticalWoodNormalMap,
+    verticalWoodRoughnessMap,
+    backPanelMap,
+    backPanelNormalMap,
+    backPanelRoughnessMap,
+    spineAtlasMap,
+    coverAtlasMap,
+    redrawTypography: () => {
+      drawBookAtlases();
+      spineAtlasMap.needsUpdate = true;
+      coverAtlasMap.needsUpdate = true;
+    }
+  };
+}
+
 
 
 

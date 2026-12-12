@@ -25,6 +25,7 @@ import {
   createDeskBookCoverTextures,
   createEditorialFrameTexture,
   createFrontWallStudyTextures,
+  createLibraryBookshelfTextures,
   createLightNaturalWoodTextures,
   createMagicKeyboardLegendTexture,
   createPbrStudioSurfaceTextures,
@@ -390,6 +391,7 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
     const shelfSpineLabels = createShelfSpineLabelTextures(maxAniso);
     const cloudNotes = createCloudNotesTextures(maxAniso);
     const clockFaceMap = createClockFaceTexture(maxAniso);
+    const libraryBookshelfTextures = createLibraryBookshelfTextures(maxAniso);
 
     const workspace = buildBlushWorkspace({
       woodFloor: createWoodFloorTextures(maxAniso),
@@ -413,7 +415,8 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       monitorFallbackMap: screenCanvasTexture,
       coffeeMap: createCoffeeSurfaceTexture(maxAniso),
       steamWispMap: createSteamWispTexture(),
-      surfaceTextures: createPbrStudioSurfaceTextures(maxAniso)
+      surfaceTextures: createPbrStudioSurfaceTextures(maxAniso),
+      libraryBookshelfTextures
     });
     scene.add(workspace.root);
     workspace.lampSpotLight.castShadow = !isSoftwareGl;
@@ -977,6 +980,7 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       if (disposed) return;
       frontWallTextures.redrawTypography();
       deskBookCovers.redrawTypography();
+      libraryBookshelfTextures.redrawTypography();
       cloudNotes.redrawTypography();
       (clockFaceMap.userData.redraw as (() => void) | undefined)?.();
       clockFaceMap.needsUpdate = true;
