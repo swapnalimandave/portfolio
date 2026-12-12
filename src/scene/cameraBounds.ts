@@ -55,10 +55,10 @@ export const CAMERA_PRESETS: Record<CameraMode, CameraPreset> = {
   orbit: {
     mode: 'orbit',
     label: 'Orbit Room',
-    position: { x: 1.48, y: 1.54, z: 1.82 },
-    target: { x: 0.04, y: 0.90, z: -0.32 },
+    position: { x: 1.66, y: 1.60, z: 2.16 },
+    target: { x: 0.02, y: 0.94, z: -0.38 },
     minDistance: 0.42,
-    maxDistance: 3.9,
+    maxDistance: 4.1,
     minPolarAngle: 0.24,
     maxPolarAngle: Math.PI / 2 - 0.04,
     minAzimuthAngle: -Math.PI,
@@ -151,4 +151,14 @@ export function isFrontMonitorFacing(cameraPos: Vec3Tuple, monitorPos: Vec3Tuple
   const nz = 0.999;
   const cosAngle = (dy * ny + dz * nz) / dist;
   return cosAngle > 0.86;
+}
+
+/**
+ * Three-stage computer click cycle:
+ * Orbital View -> Desk View -> Focus Mode -> Orbital View.
+ */
+export function getNextComputerCameraMode(current: CameraMode): CameraMode {
+  if (current === 'orbit') return 'desk';
+  if (current === 'desk') return 'focus';
+  return 'orbit';
 }

@@ -215,7 +215,7 @@ export const AppWindow: React.FC<AppWindowProps> = ({
 
       {/* Scrollable Window Body */}
       <div
-        className="flex-1 min-h-0 overflow-y-auto blush-scroll bg-[#FFFCFD]"
+        className="flex-1 min-h-0 overflow-y-auto touch-pan-y blush-scroll bg-[#FFFCFD]"
         onWheel={(e) => e.stopPropagation()}
       >
         {children}

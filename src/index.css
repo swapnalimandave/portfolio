@@ -19,6 +19,12 @@
   }
 }
 
+.blush-os-surface {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
 /* Custom subtle blush scrollbar inside BlushOS application windows */
 .blush-scroll::-webkit-scrollbar {
   width: 6px;

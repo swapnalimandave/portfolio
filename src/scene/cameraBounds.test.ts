@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   CAMERA_PRESETS,
   clampCameraPosition,
+  getNextComputerCameraMode,
   isFrontMonitorFacing
 } from './cameraBounds';
 
@@ -31,4 +32,10 @@ test('isFrontMonitorFacing returns true for desk and focus presets and false beh
   assert.equal(isFrontMonitorFacing(CAMERA_PRESETS.focus.position), true);
   assert.equal(isFrontMonitorFacing({ x: 0, y: 1.2, z: -0.82 }), false);
   assert.equal(isFrontMonitorFacing({ x: 1.8, y: 1.2, z: -0.5 }), false);
+});
+
+test('getNextComputerCameraMode cycles smoothly orbit -> desk -> focus -> orbit', () => {
+  assert.equal(getNextComputerCameraMode('orbit'), 'desk');
+  assert.equal(getNextComputerCameraMode('desk'), 'focus');
+  assert.equal(getNextComputerCameraMode('focus'), 'orbit');
 });

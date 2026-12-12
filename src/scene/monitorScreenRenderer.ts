@@ -10,8 +10,8 @@ export interface MonitorScreenRenderInput {
   wallpaperImage?: HTMLImageElement | null;
 }
 
-export const MONITOR_TEX_WIDTH = 2080;
-export const MONITOR_TEX_HEIGHT = 1250;
+export const MONITOR_TEX_WIDTH = 3120;
+export const MONITOR_TEX_HEIGHT = 1875;
 
 const DESKTOP_APPS: {
   id: AppId | 'linkedin' | 'github';
@@ -233,7 +233,7 @@ function drawWindowBody(
     ctx.font = '500 14px "Plus Jakarta Sans", sans-serif';
     ctx.fillText(profile.role, x + 80, y + 46);
 
-    ctx.fillStyle = '#72535D';
+    ctx.fillStyle = '#5D3D48';
     ctx.font = '400 12px "Plus Jakarta Sans", sans-serif';
     ctx.fillText(`${profile.institution} · ${profile.location}`, x + 80, y + 63);
 
@@ -337,10 +337,10 @@ function drawWindowBody(
         ctx.fillStyle = '#F3D4DF';
         ctx.fill();
       }
-      ctx.fillStyle = idx === 0 ? '#351D25' : '#674852';
+      ctx.fillStyle = idx === 0 ? '#351D25' : '#573B44';
       ctx.font = `${idx === 0 ? '600' : '500'} 12px "Plus Jakarta Sans", sans-serif`;
       ctx.fillText(p.name, bodyX + 22, py + 17);
-      ctx.fillStyle = '#8A6873';
+      ctx.fillStyle = '#6B4B56';
       ctx.font = '400 10.5px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(p.technologies.slice(0, 2).join(' · '), bodyX + 22, py + 33);
     });
